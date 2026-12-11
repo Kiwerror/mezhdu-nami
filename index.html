@@ -1,31 +1,37 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Между нами — Зимняя карточная игра для пар</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Палитра тёплого зимнего вечера у лампы и ночного мороза */
+    /* =========================================================================
+       1. ГЛУБОКАЯ ЧЁРНО-СИНЯЯ ЗИМНЯЯ ПАЛИТРА И ТОКЕНЫ ОФОРМЛЕНИЯ
+       ========================================================================= */
     :root {
-      --bg-night-deep: #0a0f16;
-      --bg-night-slate: #101926;
-      --bg-panel: rgba(15, 23, 35, 0.88);
-      --bg-panel-soft: rgba(10, 15, 22, 0.68);
-      --border-hairline: rgba(220, 232, 245, 0.14);
-      --border-amber: rgba(243, 181, 98, 0.42);
-      --ink-frost: #eef4fa;
-      --ink-muted: rgba(220, 232, 245, 0.68);
-      --ink-dim: rgba(220, 232, 245, 0.46);
-      --bulb-gold: #f3b562;
-      --bulb-ember: #e28f43;
-      --frost-ice: #dce8f5;
-      --paper-cream: #f6f1e7;
-      --paper-ink: #161d26;
-      --card-reverse: #0d1520;
-      --radius-lg: 22px;
-      --radius-md: 15px;
-      --radius-sm: 11px;
+      --bg-void: #05070d;
+      --bg-midnight: #090e1a;
+      --bg-card-surface: rgba(9, 15, 29, 0.88);
+      --bg-slot-surface: rgba(5, 8, 17, 0.74);
+      --line-subtle: rgba(148, 186, 235, 0.16);
+      --line-sapphire: rgba(77, 156, 255, 0.48);
+      --ink-frost: #edf5ff;
+      --ink-muted: rgba(196, 218, 245, 0.74);
+      --ink-faint: rgba(160, 188, 224, 0.50);
+      --accent-sapphire: #4d9cff;
+      --accent-cobalt: #2563eb;
+      --accent-ice: #9ad1ff;
+      --bulb-red: #ff5964;
+      --bulb-yellow: #ffd15c;
+      --bulb-blue: #4cc9f0;
+      --bulb-green: #4ade80;
+      --paper-surface: #f4f7fc;
+      --paper-ink: #0a101d;
+      --reverse-surface: #070c17;
+      --radius-card: 22px;
+      --radius-box: 15px;
+      --radius-control: 11px;
     }
 
     *, *::before, *::after {
@@ -41,67 +47,49 @@
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
-      background-color: var(--bg-night-deep);
+      background-color: var(--bg-void);
       color: var(--ink-frost);
-      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    .font-editorial {
-      font-family: "Cormorant Garamond", Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    .serif-display {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
     }
 
-    /* Глубокий зимний фон с мягким светом настольной лампы и морозной дымкой */
-    .winter-backdrop {
+    /* Ночной чёрно-синий градиент с мягким сапфировым сиянием */
+    .night-sky-bg {
       position: fixed;
       inset: 0;
-      z-index: -2;
+      z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 68% 42% at 50% 6%, rgba(243, 181, 98, 0.11) 0%, rgba(226, 143, 67, 0.04) 45%, transparent 75%),
-        radial-gradient(circle at 85% 88%, rgba(220, 232, 245, 0.05) 0%, transparent 48%),
-        linear-gradient(180deg, var(--bg-night-slate) 0%, var(--bg-night-deep) 56%, #070b10 100%);
+        radial-gradient(ellipse 76% 46% at 50% 4%, rgba(77, 156, 255, 0.15) 0%, rgba(37, 99, 235, 0.05) 50%, transparent 78%),
+        radial-gradient(circle at 85% 84%, rgba(154, 209, 255, 0.06) 0%, transparent 48%),
+        linear-gradient(180deg, var(--bg-midnight) 0%, var(--bg-void) 62%, #030509 100%);
     }
 
-    /* Слой снегопада гарантированно виден поверх фона и под интерактивным контентом */
+    /* Многослойный фоновый снегопад — не блокирует клики по интерфейсу */
     #snowCanvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
       display: block;
     }
 
-    /* Гирлянды с мягким покачиванием и тёплым свечением ламп накаливания */
-    .top-garland {
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      width: 100%;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: 4px 14px 6px;
-      background: linear-gradient(180deg, rgba(10, 15, 22, 0.86) 0%, rgba(10, 15, 22, 0) 100%);
-      pointer-events: none;
-    }
-
-    .garland-cord-h {
-      flex: 1;
-      height: 1px;
-      margin: 8px 3px 0;
-      background: rgba(220, 232, 245, 0.18);
-    }
-
+    /* =========================================================================
+       2. БОКОВЫЕ ГИРЛЯНДЫ (ТОЛЬКО СЛЕВА И СПРАВА, БЕЗ ВЕРХНЕЙ И НИЖНЕЙ)
+       ========================================================================= */
     .side-garland {
       position: fixed;
-      top: 64px;
+      top: 76px;
       bottom: 84px;
-      width: 16px;
-      z-index: 12;
+      width: 18px;
+      z-index: 8;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -109,114 +97,131 @@
       pointer-events: none;
     }
 
-    .side-garland.left { left: 5px; }
-    .side-garland.right { right: 5px; }
+    .side-garland.left-side {
+      left: 4px;
+    }
 
-    .garland-cord-v {
+    .side-garland.right-side {
+      right: 4px;
+    }
+
+    .side-wire {
       flex: 1;
       width: 1px;
-      margin: 3px 0;
-      background: rgba(220, 232, 245, 0.14);
+      margin: 4px 0;
+      background: linear-gradient(180deg, rgba(154, 209, 255, 0.08), rgba(154, 209, 255, 0.24), rgba(154, 209, 255, 0.08));
     }
 
-    .bottom-garland {
-      width: 100%;
-      max-width: 840px;
-      margin: 12px auto 4px;
-      padding: 4px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-
-    @media (max-width: 480px) {
-      .side-garland {
-        top: 68px;
-        bottom: 92px;
-        width: 12px;
-      }
-      .side-garland.left { left: 2px; }
-      .side-garland.right { right: 2px; }
-    }
-
-    .lamp-node {
+    .bulb-unit {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       transform-origin: top center;
-      animation: gentleSway 6.5s ease-in-out infinite;
+      will-change: transform;
+      animation-name: gentleGarlandSway;
+      animation-duration: var(--sway-time, 7.6s);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+      animation-iteration-count: infinite;
+      animation-delay: var(--sway-phase, 0s);
     }
 
-    .lamp-node:nth-child(4n+1) { animation-delay: -0.8s; }
-    .lamp-node:nth-child(4n+3) { animation-delay: -3.1s; }
-
-    .lamp-cap {
+    .bulb-socket {
       width: 6px;
       height: 4px;
       border-radius: 2px 2px 0 0;
-      background: #283548;
+      background: #1b2840;
     }
 
-    .lamp-glass {
+    .bulb-capsule {
       width: 8px;
-      height: 10px;
+      height: 11px;
       border-radius: 3px 3px 6px 6px;
-      background: var(--bulb-gold);
-      box-shadow: 0 0 10px 2px rgba(243, 181, 98, 0.55);
-      animation: lampPulse 4.2s ease-in-out infinite;
+      will-change: opacity, transform;
+      animation-name: gentleBulbPulse;
+      animation-duration: var(--pulse-time, 5s);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+      animation-iteration-count: infinite;
+      animation-delay: var(--pulse-phase, 0s);
     }
 
-    .lamp-glass.ember {
-      background: var(--bulb-ember);
-      box-shadow: 0 0 10px 2px rgba(226, 143, 67, 0.55);
-      animation-delay: 1.4s;
+    .bulb-capsule.tone-red {
+      background: var(--bulb-red);
+      box-shadow: 0 0 10px 2px rgba(255, 89, 100, 0.56);
     }
 
-    .lamp-glass.frost {
-      background: var(--frost-ice);
-      box-shadow: 0 0 8px 2px rgba(220, 232, 245, 0.42);
-      animation-delay: 2.8s;
+    .bulb-capsule.tone-yellow {
+      background: var(--bulb-yellow);
+      box-shadow: 0 0 10px 2px rgba(255, 209, 92, 0.54);
     }
 
-    @keyframes gentleSway {
-      0%, 100% { transform: rotate(-2.5deg); }
-      50% { transform: rotate(2.5deg); }
+    .bulb-capsule.tone-blue {
+      background: var(--bulb-blue);
+      box-shadow: 0 0 10px 2px rgba(76, 201, 240, 0.56);
     }
 
-    @keyframes lampPulse {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
+    .bulb-capsule.tone-green {
+      background: var(--bulb-green);
+      box-shadow: 0 0 10px 2px rgba(74, 222, 128, 0.52);
     }
 
-    /* Контейнер контента над слоем снега */
-    .page-shell {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
-      padding-left: 16px;
-      padding-right: 16px;
+    @keyframes gentleGarlandSway {
+      0% { transform: rotate(-2deg); }
+      25% { transform: rotate(-0.7deg); }
+      50% { transform: rotate(2deg); }
+      75% { transform: rotate(0.7deg); }
+      100% { transform: rotate(-2deg); }
     }
 
-    @media (max-width: 480px) {
-      .page-shell {
-        padding-left: 18px;
-        padding-right: 18px;
+    @keyframes gentleBulbPulse {
+      0% { opacity: 0.58; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 0.58; transform: scale(0.97); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb-unit,
+      .bulb-capsule {
+        animation: none !important;
+        transform: none !important;
+        opacity: 0.92;
+      }
+      .card-stage-enter,
+      .card-stage-exit,
+      .card-3d-inner {
+        transition-duration: 0.06s !important;
+        animation: none !important;
       }
     }
 
-    /* Шапка */
-    .site-header {
+    /* =========================================================================
+       3. ОСНОВНАЯ ОБОЛОЧКА И ШАПКА
+       ========================================================================= */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .app-container {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+    }
+
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 6px 0 14px;
+      padding: 12px 0 16px;
     }
 
-    .brand-button {
+    .brand-btn {
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -230,113 +235,153 @@
       text-align: left;
     }
 
-    .brand-mark {
+    .brand-badge {
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      background: rgba(243, 181, 98, 0.12);
-      border: 1px solid var(--border-amber);
-      color: var(--bulb-gold);
+      background: rgba(77, 156, 255, 0.14);
+      border: 1px solid var(--line-sapphire);
+      color: var(--accent-ice);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .header-actions {
+    .header-controls {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .ui-chip-btn {
+    .action-pill-btn {
       min-height: 42px;
       padding: 0 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background: var(--bg-card-surface);
+      border: 1px solid var(--line-subtle);
       color: var(--ink-frost);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
     }
 
-    .ui-chip-btn:hover {
-      border-color: var(--border-amber);
-      background: rgba(22, 33, 50, 0.94);
+    .action-pill-btn:hover {
+      border-color: var(--line-sapphire);
+      background: rgba(14, 24, 46, 0.95);
     }
 
-    .ui-chip-btn.icon-only {
+    .action-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-pill-btn.square-icon {
       width: 42px;
       padding: 0;
     }
 
-    .fav-badge {
+    .action-pill-btn.is-active {
+      border-color: var(--accent-sapphire);
+      background: rgba(77, 156, 255, 0.18);
+      color: var(--accent-ice);
+    }
+
+    .saved-counter {
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(243, 181, 98, 0.16);
-      color: var(--bulb-gold);
+      background: rgba(77, 156, 255, 0.2);
+      color: var(--accent-ice);
       font-size: 11px;
       font-weight: 700;
     }
 
     @media (max-width: 480px) {
-      .fav-label-text {
+      .fav-text-label {
         display: none;
       }
     }
 
-    /* Карточка панели настроек */
-    .winter-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(10px);
+    /* =========================================================================
+       4. ЭКРАН НАСТРОЕК: ЖЁСТКАЯ СЕТКА 2 КОЛОНКИ (МОБИЛ) / 4 КОЛОНКИ (ДЕСКТОП)
+       ========================================================================= */
+    .lobby-wrap {
+      padding-bottom: 96px;
     }
 
-    @media (max-width: 480px) {
-      .winter-panel {
-        padding: 15px;
-        border-radius: 18px;
+    @media (min-width: 640px) {
+      .lobby-wrap {
+        padding-bottom: 36px;
       }
     }
 
-    /* Быстрый запуск «Полный вечер» */
-    .evening-banner {
+    .hero-block {
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto 16px;
+    }
+
+    .hero-heading {
+      margin: 0;
+      font-size: clamp(27px, 6.6vw, 40px);
+      line-height: 1.14;
+      font-weight: 700;
+    }
+
+    .hero-sub {
+      margin: 7px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .quick-all-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 15px 18px;
+      padding: 15px 16px;
       margin-bottom: 14px;
       border-radius: 18px;
-      background: linear-gradient(130deg, #162336 0%, #1d2d44 55%, #3a2614 100%);
-      border: 1px solid var(--border-amber);
+      background: linear-gradient(135deg, #0b1426 0%, #102140 58%, #16325c 100%);
+      border: 1px solid var(--line-sapphire);
       color: var(--ink-frost);
       cursor: pointer;
       text-align: left;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: border-color 0.2s ease, transform 0.16s ease;
     }
 
-    .evening-banner:hover {
-      border-color: var(--bulb-gold);
+    .quick-all-btn:hover {
+      border-color: var(--accent-ice);
     }
 
-    .evening-banner:active {
+    .quick-all-btn:active {
       transform: scale(0.992);
     }
 
-    /* Заголовки разделов и строгие сетки: 2 колонки на мобильных, 4 на десктопе */
-    .block-header {
+    .settings-surface {
+      background: var(--bg-card-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 480px) {
+      .settings-surface {
+        padding: 14px;
+        border-radius: 18px;
+      }
+    }
+
+    .section-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -344,19 +389,19 @@
       margin-bottom: 10px;
     }
 
-    .block-title {
+    .section-tag {
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--frost-ice);
-      opacity: 0.85;
+      color: var(--accent-ice);
+      opacity: 0.88;
     }
 
-    .inline-action {
+    .link-reset-btn {
       background: transparent;
       border: none;
-      color: var(--bulb-gold);
+      color: var(--accent-sapphire);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -365,242 +410,234 @@
       text-underline-offset: 3px;
     }
 
-    .grid-topics {
+    /* Жёсткая сетка: ровно 2 колонки на мобильных экранах, 4 на десктопе */
+    .two-to-four-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
     @media (min-width: 768px) {
-      .grid-topics {
+      .two-to-four-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 11px;
       }
     }
 
-    .topic-card {
+    /* Карточка темы: полный текст виден без обрезки даже на узких экранах */
+    .category-tile {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 9px;
       min-width: 0;
       width: 100%;
-      height: 64px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-panel-soft);
-      border: 1px solid var(--border-hairline);
+      min-height: 70px;
+      height: auto;
+      padding: 10px;
+      border-radius: var(--radius-box);
+      background: var(--bg-slot-surface);
+      border: 1px solid var(--line-subtle);
       color: var(--ink-frost);
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
     }
 
-    .topic-card:hover {
-      border-color: rgba(243, 181, 98, 0.35);
+    .category-tile:hover {
+      border-color: rgba(77, 156, 255, 0.38);
     }
 
-    .topic-card.is-selected {
-      background: linear-gradient(135deg, rgba(243, 181, 98, 0.16), rgba(226, 143, 67, 0.08));
-      border-color: var(--bulb-gold);
+    .category-tile:active {
+      transform: scale(0.988);
     }
 
-    .topic-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(243, 181, 98, 0.12);
-      border: 1px solid rgba(243, 181, 98, 0.24);
-      color: var(--bulb-gold);
+    .category-tile.is-chosen {
+      background: linear-gradient(135deg, rgba(77, 156, 255, 0.18), rgba(37, 99, 235, 0.08));
+      border-color: var(--accent-sapphire);
+    }
+
+    .category-icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(77, 156, 255, 0.14);
+      border: 1px solid rgba(77, 156, 255, 0.26);
+      color: var(--accent-ice);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: 0 0 34px;
+      flex: 0 0 30px;
+      margin-top: 1px;
     }
 
-    .topic-text-col {
+    .category-copy {
       min-width: 0;
       flex: 1;
-      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
-    .topic-name {
+    .category-title {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.24;
+      white-space: normal;
+      overflow: visible;
     }
 
-    .topic-hint {
+    .category-sub {
       display: block;
       font-size: 11px;
+      line-height: 1.28;
       color: var(--ink-muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: 3px;
+      white-space: normal;
+      overflow: visible;
     }
 
-    .panel-divider {
+    .section-rule {
       height: 1px;
-      background: var(--border-hairline);
+      background: var(--line-subtle);
       margin: 18px 0;
     }
 
-    /* Настройки раунда: 2 колонки на мобильных, 4 на десктопе */
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (min-width: 768px) {
-      .options-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-
-    .option-pill {
-      min-height: 44px;
+    /* Уровни глубины / длина раунда: 2 колонки на мобильных, 4 на десктопе */
+    .depth-choice-btn {
+      min-height: 46px;
       min-width: 0;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-panel-soft);
-      border: 1px solid var(--border-hairline);
+      padding: 8px 8px;
+      border-radius: var(--radius-control);
+      background: var(--bg-slot-surface);
+      border: 1px solid var(--line-subtle);
       color: var(--ink-frost);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
+      line-height: 1.25;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: center;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .option-pill.is-selected {
-      background: linear-gradient(135deg, rgba(243, 181, 98, 0.16), rgba(226, 143, 67, 0.08));
-      border-color: var(--bulb-gold);
-      color: var(--bulb-gold);
+    .depth-choice-btn.is-chosen {
+      background: linear-gradient(135deg, rgba(77, 156, 255, 0.18), rgba(37, 99, 235, 0.08));
+      border-color: var(--accent-sapphire);
+      color: var(--accent-ice);
     }
 
-    .names-row {
+    .partners-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
-    .name-field {
+    .partner-input {
       width: 100%;
       min-width: 0;
       min-height: 44px;
       padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-panel-soft);
-      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background: var(--bg-slot-surface);
+      border: 1px solid var(--line-subtle);
       color: var(--ink-frost);
       font-size: 14px;
       outline: none;
     }
 
-    .name-field::placeholder {
-      color: var(--ink-dim);
+    .partner-input::placeholder {
+      color: var(--ink-faint);
     }
 
-    .name-field:focus {
-      border-color: var(--bulb-gold);
+    .partner-input:focus {
+      border-color: var(--accent-sapphire);
     }
 
-    .turn-toggle-row {
+    .turn-check-label {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       margin-top: 10px;
-      min-height: 32px;
-      font-size: 12px;
+      min-height: 34px;
+      font-size: 12.5px;
       color: var(--ink-muted);
       cursor: pointer;
     }
 
-    .turn-toggle-row input {
+    .turn-check-label input {
       width: 16px;
       height: 16px;
-      accent-color: var(--bulb-ember);
+      accent-color: var(--accent-sapphire);
     }
 
-    /* Основная кнопка старта */
-    .primary-amber-btn {
+    .primary-cta-btn {
       width: 100%;
       min-height: 52px;
       padding: 14px 20px;
       border-radius: 16px;
       border: none;
-      background: linear-gradient(135deg, var(--bulb-gold) 0%, var(--bulb-ember) 100%);
-      color: #0e131a;
+      background: linear-gradient(135deg, var(--accent-sapphire) 0%, var(--accent-cobalt) 100%);
+      color: #f8fbff;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 12px 26px -10px rgba(226, 143, 67, 0.52);
+      box-shadow: 0 12px 28px -10px rgba(37, 99, 235, 0.68);
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
-    .primary-amber-btn:hover {
-      filter: brightness(1.04);
+    .primary-cta-btn:hover {
+      filter: brightness(1.06);
     }
 
-    .primary-amber-btn:active {
+    .primary-cta-btn:active {
       transform: scale(0.99);
     }
 
-    .desktop-start-box {
+    .desktop-cta-wrap {
       display: none;
       margin-top: 20px;
     }
 
-    .mobile-sticky-cta {
+    .mobile-bottom-cta {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 28;
-      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, rgba(10, 15, 22, 0) 0%, rgba(10, 15, 22, 0.94) 38%, var(--bg-night-deep) 100%);
+      z-index: 25;
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(5, 7, 13, 0) 0%, rgba(5, 7, 13, 0.94) 38%, var(--bg-void) 100%);
     }
 
     @media (min-width: 640px) {
-      .desktop-start-box {
+      .desktop-cta-wrap {
         display: block;
       }
-      .mobile-sticky-cta {
+      .mobile-bottom-cta {
         display: none;
       }
-      .lobby-screen {
-        padding-bottom: 24px;
-      }
     }
 
-    .lobby-screen {
-      padding-bottom: 92px;
-    }
-
-    /* Игровой стол */
-    .table-screen {
+    /* =========================================================================
+       5. ИГРОВОЙ СТОЛ И ПЛАВНЫЕ АНИМАЦИИ КАРТОЧЕК
+       ========================================================================= */
+    .game-table-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-height: calc(100dvh - 108px);
+      min-height: calc(100dvh - 96px);
       gap: 10px;
+      padding-bottom: 10px;
     }
 
-    .round-bar {
+    .progress-header {
       width: 100%;
       max-width: 440px;
     }
 
-    .round-bar-top {
+    .progress-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -608,7 +645,7 @@
       margin-bottom: 6px;
     }
 
-    .subtle-btn {
+    .ghost-action-btn {
       background: transparent;
       border: none;
       color: var(--ink-muted);
@@ -622,91 +659,139 @@
       cursor: pointer;
     }
 
-    .subtle-btn:hover {
-      color: var(--bulb-gold);
+    .ghost-action-btn:hover {
+      color: var(--accent-ice);
     }
 
-    .round-track {
+    .progress-rail {
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: rgba(220, 232, 245, 0.12);
+      background: rgba(154, 209, 255, 0.14);
       overflow: hidden;
     }
 
-    .round-fill {
+    .progress-fill {
       height: 100%;
-      width: 10%;
+      width: 5%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--bulb-ember), var(--bulb-gold));
-      transition: width 0.3s ease;
+      background: linear-gradient(90deg, var(--accent-cobalt), var(--accent-sapphire), var(--accent-ice));
+      transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Карточка с переворотом и свайпами */
-    .deck-viewport {
+    .card-arena {
       position: relative;
       width: 100%;
       max-width: 420px;
       height: 56dvh;
       min-height: 340px;
       max-height: 470px;
-      perspective: 1400px;
+      perspective: 1500px;
     }
 
-    .stack-layer-a {
+    .deck-underlay-1 {
       position: absolute;
-      inset: 8px 14px -6px 14px;
-      border-radius: var(--radius-lg);
-      background: rgba(220, 232, 245, 0.05);
-      border: 1px solid rgba(220, 232, 245, 0.1);
-      transform: rotate(-2deg);
+      inset: 9px 14px -7px 14px;
+      border-radius: var(--radius-card);
+      background: rgba(77, 156, 255, 0.05);
+      border: 1px solid rgba(154, 209, 255, 0.12);
+      transform: rotate(-2.2deg);
       pointer-events: none;
+      transition: transform 0.32s ease;
     }
 
-    .stack-layer-b {
+    .deck-underlay-2 {
       position: absolute;
       inset: 4px 7px -3px 7px;
-      border-radius: var(--radius-lg);
-      background: rgba(243, 181, 98, 0.06);
-      border: 1px solid rgba(243, 181, 98, 0.18);
-      transform: rotate(1.5deg);
+      border-radius: var(--radius-card);
+      background: rgba(77, 156, 255, 0.08);
+      border: 1px solid rgba(77, 156, 255, 0.22);
+      transform: rotate(1.4deg);
       pointer-events: none;
+      transition: transform 0.32s ease;
     }
 
-    .card-pivot {
+    .card-3d-inner {
       position: relative;
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
       cursor: grab;
       user-select: none;
       touch-action: pan-y;
-      will-change: transform;
+      will-change: transform, opacity;
     }
 
-    .card-pivot:active {
+    .card-3d-inner:active {
       cursor: grabbing;
     }
 
-    .card-pivot.is-flipped {
+    .card-3d-inner.is-flipped {
       transform: rotateY(180deg);
     }
 
-    .card-face {
+    @keyframes cardSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.965) rotate(1.2deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes cardSwipeOutLeft {
+      0% {
+        opacity: 1;
+        transform: translateX(0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(-115%) rotate(-9deg);
+      }
+    }
+
+    @keyframes cardSwipeOutRight {
+      0% {
+        opacity: 1;
+        transform: translateX(0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(115%) rotate(9deg);
+      }
+    }
+
+    .card-stage-enter {
+      animation: cardSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .card-stage-exit-left {
+      animation: cardSwipeOutLeft 0.24s cubic-bezier(0.32, 0, 0.67, 1) forwards;
+      pointer-events: none;
+    }
+
+    .card-stage-exit-right {
+      animation: cardSwipeOutRight 0.24s cubic-bezier(0.32, 0, 0.67, 1) forwards;
+      pointer-events: none;
+    }
+
+    .card-face-side {
       position: absolute;
       inset: 0;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-card);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
-      box-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(243, 181, 98, 0.24);
+      box-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(77, 156, 255, 0.28);
     }
 
-    .card-front {
+    .card-face-front {
       background:
-        radial-gradient(rgba(22, 29, 38, 0.045) 1px, transparent 0),
-        linear-gradient(155deg, #fbf8f1 0%, var(--paper-cream) 65%, #e8decb 100%);
+        radial-gradient(rgba(10, 16, 29, 0.05) 1px, transparent 0),
+        linear-gradient(155deg, #f9fbff 0%, var(--paper-surface) 65%, #dfe9f7 100%);
       background-size: 22px 22px, 100% 100%;
       color: var(--paper-ink);
       padding: 18px 20px;
@@ -715,19 +800,19 @@
       justify-content: space-between;
     }
 
-    .card-inner-frame {
+    .card-trim-line {
       position: absolute;
       inset: 9px;
       border-radius: 16px;
-      border: 1px solid rgba(22, 29, 38, 0.14);
+      border: 1px solid rgba(10, 16, 29, 0.14);
       pointer-events: none;
     }
 
-    .card-back {
+    .card-face-back {
       transform: rotateY(180deg);
       background:
-        radial-gradient(circle at 50% 42%, rgba(243, 181, 98, 0.14) 0%, transparent 68%),
-        linear-gradient(160deg, #121c2b 0%, var(--card-reverse) 100%);
+        radial-gradient(circle at 50% 42%, rgba(77, 156, 255, 0.16) 0%, transparent 68%),
+        linear-gradient(160deg, #0b1426 0%, var(--reverse-surface) 100%);
       color: var(--ink-frost);
       padding: 22px;
       display: flex;
@@ -737,7 +822,7 @@
       text-align: center;
     }
 
-    .card-top-meta {
+    .card-head-row {
       position: relative;
       z-index: 2;
       display: flex;
@@ -746,24 +831,24 @@
       gap: 8px;
     }
 
-    .card-topic-tag {
+    .card-category-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(22, 29, 38, 0.07);
-      border: 1px solid rgba(22, 29, 38, 0.12);
+      background: rgba(10, 16, 29, 0.07);
+      border: 1px solid rgba(10, 16, 29, 0.12);
       font-size: 11px;
       font-weight: 700;
-      color: #1e293b;
-      max-width: 68%;
+      color: #16243d;
+      max-width: 72%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .card-turn-pill {
+    .turn-pill-btn {
       position: relative;
       z-index: 2;
       align-self: center;
@@ -771,9 +856,9 @@
       min-height: 32px;
       padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(226, 143, 67, 0.16);
-      border: 1px solid rgba(22, 29, 38, 0.14);
-      color: #161d26;
+      background: rgba(77, 156, 255, 0.16);
+      border: 1px solid rgba(10, 16, 29, 0.14);
+      color: var(--paper-ink);
       font-size: 12px;
       font-weight: 600;
       display: inline-flex;
@@ -782,7 +867,7 @@
       cursor: pointer;
     }
 
-    .card-quote-zone {
+    .card-prompt-area {
       position: relative;
       z-index: 2;
       flex: 1;
@@ -794,42 +879,42 @@
       overflow-y: auto;
     }
 
-    .card-quote-text {
+    .card-prompt-copy {
       margin: 0;
-      font-size: clamp(21px, 5.5vw, 29px);
-      line-height: 1.24;
+      font-size: clamp(19px, 5.2vw, 27px);
+      line-height: 1.26;
       font-weight: 600;
       color: var(--paper-ink);
     }
 
-    .card-bottom-meta {
+    .card-foot-row {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
-      color: #475569;
+      color: #3b4e6b;
     }
 
-    .heart-btn {
+    .like-heart-btn {
       width: 40px;
       height: 40px;
       border-radius: 50%;
       border: none;
       background: transparent;
-      color: #64748b;
+      color: #5b6f8c;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    .heart-btn.is-saved {
-      color: #d94e5a;
+    .like-heart-btn.is-liked {
+      color: #e11d48;
     }
 
-    .gesture-pill {
+    .swipe-tag {
       position: absolute;
       top: 48px;
       padding: 6px 12px;
@@ -842,25 +927,25 @@
       z-index: 20;
     }
 
-    .gesture-pill.go-next {
+    .swipe-tag.tag-next {
       right: 16px;
-      background: rgba(243, 181, 98, 0.94);
-      color: #0e131a;
+      background: rgba(77, 156, 255, 0.95);
+      color: #050811;
     }
 
-    .gesture-pill.go-later {
+    .swipe-tag.tag-later {
       left: 16px;
-      background: rgba(22, 29, 38, 0.9);
-      color: var(--frost-ice);
-      border: 1px solid rgba(220, 232, 245, 0.35);
+      background: rgba(9, 15, 29, 0.92);
+      color: var(--accent-ice);
+      border: 1px solid rgba(154, 209, 255, 0.35);
     }
 
-    .timer-trigger {
+    .timer-action-btn {
       min-height: 40px;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(243, 181, 98, 0.14);
-      border: 1px solid var(--border-amber);
+      background: rgba(77, 156, 255, 0.16);
+      border: 1px solid var(--line-sapphire);
       color: var(--ink-frost);
       font-size: 12px;
       font-weight: 600;
@@ -870,33 +955,31 @@
       cursor: pointer;
     }
 
-    .timer-readout {
+    .timer-digits {
       margin-top: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 24px;
       font-weight: 700;
-      color: var(--bulb-gold);
+      color: var(--accent-ice);
     }
 
-    /* Кнопки управления под карточкой */
-    .controls-dock {
+    .deck-controls {
       width: 100%;
       max-width: 420px;
-      padding-bottom: max(4px, env(safe-area-inset-bottom));
     }
 
-    .controls-row {
+    .deck-buttons-grid {
       display: grid;
       grid-template-columns: 5fr 7fr;
       gap: 10px;
     }
 
-    .secondary-deck-btn {
+    .later-deck-btn {
       min-height: 52px;
       padding: 12px 14px;
       border-radius: 16px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hairline);
+      background: var(--bg-card-surface);
+      border: 1px solid var(--line-subtle);
       color: var(--ink-frost);
       font-size: 14px;
       font-weight: 600;
@@ -907,18 +990,18 @@
       cursor: pointer;
     }
 
-    .secondary-deck-btn:disabled {
+    .later-deck-btn:disabled {
       opacity: 0.4;
       cursor: default;
     }
 
-    .primary-deck-btn {
+    .next-deck-btn {
       min-height: 52px;
       padding: 12px 18px;
       border-radius: 16px;
       border: none;
-      background: linear-gradient(135deg, var(--bulb-gold) 0%, var(--bulb-ember) 100%);
-      color: #0e131a;
+      background: linear-gradient(135deg, var(--accent-sapphire) 0%, var(--accent-cobalt) 100%);
+      color: #f8fbff;
       font-size: 15px;
       font-weight: 700;
       display: inline-flex;
@@ -926,55 +1009,56 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 12px 24px -10px rgba(226, 143, 67, 0.52);
+      box-shadow: 0 12px 26px -10px rgba(37, 99, 235, 0.65);
     }
 
-    .deck-hint {
+    .gesture-caption {
       text-align: center;
       font-size: 11px;
-      color: var(--ink-dim);
+      color: var(--ink-faint);
       margin-top: 8px;
     }
 
-    /* Финал раунда */
-    .summary-card {
+    /* =========================================================================
+       6. ЗАВЕРШЕНИЕ РАУНДА, ИЗБРАННОЕ И УВЕДОМЛЕНИЯ
+       ========================================================================= */
+    .summary-box {
       max-width: 480px;
       margin: 14px auto 24px;
       text-align: center;
     }
 
-    .summary-stats {
+    .summary-metrics {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin: 18px 0;
     }
 
-    .stat-box {
+    .metric-card {
       padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-panel-soft);
-      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-box);
+      background: var(--bg-slot-surface);
+      border: 1px solid var(--line-subtle);
     }
 
-    .stat-num {
+    .metric-number {
       font-size: 28px;
       font-weight: 700;
-      color: var(--bulb-gold);
+      color: var(--accent-ice);
     }
 
-    .stat-caption {
+    .metric-label {
       font-size: 12px;
       color: var(--ink-muted);
       margin-top: 2px;
     }
 
-    /* Модальное окно избранного */
-    .drawer-backdrop {
+    .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(5, 8, 12, 0.8);
+      background: rgba(3, 5, 10, 0.84);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -982,32 +1066,32 @@
       padding: 16px;
     }
 
-    .drawer-backdrop.is-open {
+    .modal-overlay.is-open {
       display: flex;
     }
 
-    .drawer-panel {
+    .modal-sheet {
       width: 100%;
       max-width: 520px;
       max-height: 82dvh;
-      background: var(--bg-night-slate);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
+      background: var(--bg-midnight);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-card);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9);
     }
 
-    .drawer-head {
+    .modal-top {
       padding: 16px 18px;
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--line-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .drawer-body {
+    .modal-scroll {
       padding: 16px 18px;
       overflow-y: auto;
       display: flex;
@@ -1016,37 +1100,37 @@
       flex: 1;
     }
 
-    .saved-item {
+    .saved-card-row {
       padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-panel-soft);
-      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-box);
+      background: var(--bg-slot-surface);
+      border: 1px solid var(--line-subtle);
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .drawer-foot {
+    .modal-bottom {
       padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border-hairline);
+      border-top: 1px solid var(--line-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--bg-panel-soft);
+      background: var(--bg-slot-surface);
     }
 
-    .notice-toast {
+    .toast-banner {
       position: fixed;
-      top: 56px;
+      top: 64px;
       left: 50%;
       transform: translate(-50%, -8px);
       z-index: 70;
       padding: 8px 16px;
       border-radius: 999px;
-      background: var(--bg-night-slate);
-      border: 1px solid var(--bulb-gold);
+      background: var(--bg-midnight);
+      border: 1px solid var(--accent-sapphire);
       color: var(--ink-frost);
       font-size: 13px;
       font-weight: 600;
@@ -1059,7 +1143,7 @@
       text-overflow: ellipsis;
     }
 
-    .notice-toast.is-shown {
+    .toast-banner.is-visible {
       opacity: 1;
       transform: translate(-50%, 0);
     }
@@ -1067,238 +1151,229 @@
     .hidden {
       display: none !important;
     }
-
-    @keyframes cardDraw {
-      from { opacity: 0; transform: translateY(12px) scale(0.975); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .card-draw {
-      animation: cardDraw 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
   </style>
 </head>
 <body>
-  <!-- Тёплый зимний фон и слой снегопада -->
-  <div class="winter-backdrop"></div>
-  <canvas id="snowCanvas"></canvas>
+  <!-- Ночной чёрно-синий фон и многослойный снегопад -->
+  <div class="night-sky-bg" aria-hidden="true"></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <!-- Верхняя гирлянда -->
-  <div class="top-garland" aria-hidden="true">
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span><span class="garland-cord-h"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass ember"></span></span><span class="garland-cord-h"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass frost"></span></span><span class="garland-cord-h"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span><span class="garland-cord-h"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass ember"></span></span><span class="garland-cord-h"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass frost"></span></span><span class="garland-cord-h"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span>
+  <!-- Боковые гирлянды (только левый и правый край, без верхней и нижней) -->
+  <div class="side-garland left-side" aria-hidden="true">
+    <span class="bulb-unit" style="--sway-time:7.8s; --sway-phase:-0.8s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-red" style="--pulse-time:4.9s; --pulse-phase:-0.4s;"></span>
+    </span>
+    <span class="side-wire"></span>
+    <span class="bulb-unit" style="--sway-time:7.2s; --sway-phase:-2.4s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-yellow" style="--pulse-time:5.3s; --pulse-phase:-1.7s;"></span>
+    </span>
+    <span class="side-wire"></span>
+    <span class="bulb-unit" style="--sway-time:8.1s; --sway-phase:-1.3s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-blue" style="--pulse-time:4.7s; --pulse-phase:-2.9s;"></span>
+    </span>
+    <span class="side-wire"></span>
+    <span class="bulb-unit" style="--sway-time:7.5s; --sway-phase:-3.6s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-green" style="--pulse-time:5.1s; --pulse-phase:-1.1s;"></span>
+    </span>
   </div>
 
-  <!-- Боковые нити ламп -->
-  <div class="side-garland left" aria-hidden="true">
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass frost"></span></span><span class="garland-cord-v"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span><span class="garland-cord-v"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass ember"></span></span><span class="garland-cord-v"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span>
-  </div>
-  <div class="side-garland right" aria-hidden="true">
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass ember"></span></span><span class="garland-cord-v"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span><span class="garland-cord-v"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass frost"></span></span><span class="garland-cord-v"></span>
-    <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass ember"></span></span>
+  <div class="side-garland right-side" aria-hidden="true">
+    <span class="bulb-unit" style="--sway-time:7.4s; --sway-phase:-1.9s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-blue" style="--pulse-time:5.0s; --pulse-phase:-1.2s;"></span>
+    </span>
+    <span class="side-wire"></span>
+    <span class="bulb-unit" style="--sway-time:8.0s; --sway-phase:-0.6s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-green" style="--pulse-time:4.8s; --pulse-phase:-2.5s;"></span>
+    </span>
+    <span class="side-wire"></span>
+    <span class="bulb-unit" style="--sway-time:7.6s; --sway-phase:-3.2s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-red" style="--pulse-time:5.4s; --pulse-phase:-0.7s;"></span>
+    </span>
+    <span class="side-wire"></span>
+    <span class="bulb-unit" style="--sway-time:7.9s; --sway-phase:-1.5s;">
+      <span class="bulb-socket"></span>
+      <span class="bulb-capsule tone-yellow" style="--pulse-time:4.6s; --pulse-phase:-3.1s;"></span>
+    </span>
   </div>
 
-  <!-- Верхняя навигация -->
-  <header class="page-shell site-header">
-    <button type="button" class="brand-button" onclick="goHome()">
-      <span class="brand-mark">
+  <!-- Верхняя панель навигации -->
+  <header class="app-container top-bar">
+    <button type="button" class="brand-btn" onclick="returnToLobby()">
+      <span class="brand-badge">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2.5l2.5 5.3 5.8.8-4.2 4.1 1 5.8-5.1-2.7-5.1 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/>
         </svg>
       </span>
       <span style="min-width:0;">
-        <span class="font-editorial" style="display:block; font-size:22px; font-weight:700; line-height:1.05;">Между нами</span>
-        <span style="display:block; font-size:11px; color:var(--ink-muted); margin-top:2px;">зимний вечер вдвоём</span>
+        <span class="serif-display" style="display:block; font-size:21px; font-weight:700; line-height:1.05;">Между нами</span>
+        <span style="display:block; font-size:11px; color:var(--ink-muted); margin-top:2px;">зимний разговор вдвоём</span>
       </span>
     </button>
 
-    <div class="header-actions">
-      <button type="button" class="ui-chip-btn" onclick="openSavedDrawer()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="#e87a84" aria-hidden="true">
+    <div class="header-controls">
+      <button type="button" class="action-pill-btn" onclick="openFavoritesModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="#ff5964" aria-hidden="true">
           <path d="M12 20.5l-1.4-1.27C5.4 14.58 2 11.5 2 7.75 2 4.9 4.24 2.75 7.1 2.75c1.64 0 3.22.76 4.25 1.97l.65.77.65-.77A5.57 5.57 0 0 1 16.9 2.75C19.76 2.75 22 4.9 22 7.75c0 3.75-3.4 6.83-8.6 11.49L12 20.5z"/>
         </svg>
-        <span class="fav-label-text">Избранное</span>
-        <span id="savedBadgeCount" class="fav-badge">0</span>
+        <span class="fav-text-label">Избранное</span>
+        <span id="favoritesCountBadge" class="saved-counter">0</span>
       </button>
 
-      <button type="button" id="snowMotionBtn" class="ui-chip-btn icon-only" onclick="toggleSnowMotion()" title="Режим снегопада">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 3v18M5.6 6.6l12.8 10.8M18.4 6.6L5.6 17.4M3 12h18"/>
-        </svg>
-      </button>
-
-      <button type="button" id="hearthSoundBtn" class="ui-chip-btn icon-only" onclick="toggleHearthAudio()" title="Звук камина">
-        <svg id="hearthOffIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <button type="button" id="fireplaceToggleBtn" class="action-pill-btn square-icon" onclick="handleFireplaceTap()" title="Звук камина" aria-pressed="false">
+        <svg id="fireplaceMutedSvg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M11 5L6 9H2v6h4l5 4V5zm5.4 4.6l-1.4 1.4 1.6 1.6-1.6 1.6 1.4 1.4 1.6-1.6 1.6 1.6 1.4-1.4-1.6-1.6 1.6-1.6-1.4-1.4-1.6 1.6-1.6-1.6z"/>
         </svg>
-        <svg id="hearthOnIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="#f3b562" aria-hidden="true">
-          <path d="M11 5L6 9H2v6h4l5 4V5zm5.5 3.5l-1.4 1.4A3.5 3.5 0 0 1 16 12a3.5 3.5 0 0 1-.9 2.1l1.4 1.4A5.5 5.5 0 0 0 18 12a5.5 5.5 0 0 0-1.5-3.5zm2.8-2.8l-1.4 1.4A7.5 7.5 0 0 1 20 12a7.5 7.5 0 0 1-2.1 4.9l1.4 1.4A9.5 9.5 0 0 0 22 12a9.5 9.5 0 0 0-2.7-6.3z"/>
+        <svg id="fireplaceActiveSvg" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="#4cc9f0" aria-hidden="true">
+          <path d="M13.5 2.5c.3 2.7-1.1 4.5-2.3 5.8-.7-.8-1.1-1.9-1-3.1C7.8 7 6.5 9.6 6.5 12.2A5.5 5.5 0 0 0 12 17.7a5.5 5.5 0 0 0 5.5-5.5c0-3.9-2.1-7.4-4-9.7z"/>
         </svg>
       </button>
     </div>
   </header>
 
-  <!-- ЭКРАН 1: ВЫБОР ТЕМ И НАСТРОЙКИ ВЕЧЕРА -->
-  <main id="lobbyScreen" class="page-shell lobby-screen">
-    <div style="text-align:center; max-width:540px; margin:0 auto 14px;">
-      <h1 class="font-editorial" style="margin:0; font-size:clamp(28px, 6.8vw, 40px); line-height:1.12; font-weight:700;">
-        Разговор у тёплого света
-      </h1>
-      <p style="margin:6px 0 0; font-size:13px; color:var(--ink-muted);">
-        Выберите одну или несколько тем — начнём без повторов внутри раунда.
-      </p>
+  <!-- ЭКРАН 1: ВЫБОР ТЕМ, ГЛУБИНЫ И НАСТРОЕК -->
+  <main id="lobbyScreen" class="app-container lobby-wrap">
+    <div class="hero-block">
+      <h1 class="serif-display hero-heading">Вечер, в котором хочется говорить</h1>
+      <p class="hero-sub">Выберите темы и глубину раунда — карточки перемешиваются без повторов в рамках игры.</p>
     </div>
 
-    <!-- Быстрый старт по всем темам -->
-    <button type="button" class="evening-banner" onclick="launchFullMix()">
-      <span style="display:flex; align-items:center; gap:12px; min-width:0;">
-        <span class="topic-badge" style="width:40px; height:40px; flex-basis:40px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <button type="button" class="quick-all-btn" onclick="startAllTopicsMix()">
+      <span style="display:flex; align-items:center; gap:11px; min-width:0;">
+        <span class="category-icon-box" style="width:36px; height:36px; flex-basis:36px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M16 4h5v5h-2V7.4l-3.6 3.6-1.4-1.4L17.6 6H16V4zM3 7h4.2l3.8 3.8-1.4 1.4L6.4 9H3V7zm11 6.4l1.4-1.4L19 15.6V14h2v5h-5v-2h1.6L14 13.4zM3 15h3.4l3.2-3.2 1.4 1.4L7.2 17H3v-2z"/>
           </svg>
         </span>
         <span style="min-width:0;">
-          <span class="font-editorial" style="display:block; font-size:21px; font-weight:700; line-height:1.15;">Перемешать все 8 тем</span>
-          <span style="display:block; font-size:12px; color:var(--ink-muted); margin-top:2px;">Живая колода от лёгких вопросов до откровенного 18+</span>
+          <span class="serif-display" style="display:block; font-size:20px; font-weight:700; line-height:1.15;">Перемешать все 8 тем</span>
+          <span style="display:block; font-size:12px; color:var(--ink-muted); margin-top:2px;">200 вопросов от тёплого начала до откровенного 18+</span>
         </span>
       </span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:var(--bulb-gold); flex-shrink:0;" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:var(--accent-ice); flex-shrink:0;" aria-hidden="true">
         <path d="M9.3 6.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 1 1-1.4-1.4L13.2 12 9.3 8.1a1 1 0 0 1 0-1.4z"/>
       </svg>
     </button>
 
-    <div class="winter-panel">
-      <!-- 8 тем -->
+    <div class="settings-surface">
+      <!-- 8 тем: 2 колонки на телефоне, 4 на десктопе -->
       <div>
-        <div class="block-header">
-          <span class="block-title">Темы вечера</span>
-          <button type="button" class="inline-action" onclick="chooseAllTopics()">Все темы</button>
+        <div class="section-top">
+          <span class="section-tag">Темы (8)</span>
+          <button type="button" class="link-reset-btn" onclick="selectAllCategories()">Выбрать все</button>
         </div>
-        <div id="topicsContainer" class="grid-topics"></div>
+        <div id="categoriesGrid" class="two-to-four-grid"></div>
       </div>
 
-      <div class="panel-divider"></div>
+      <div class="section-rule"></div>
 
-      <!-- Длина раунда -->
+      <!-- Глубина и длина колоды: 2 колонки на телефоне, 4 на десктопе -->
       <div>
-        <div class="block-header">
-          <span class="block-title">Карточек в раунде</span>
+        <div class="section-top">
+          <span class="section-tag">Глубина и длина раунда</span>
         </div>
-        <div id="countContainer" class="options-grid">
-          <button type="button" class="option-pill" data-count="12" onclick="selectDeckCount(12)">12 карт</button>
-          <button type="button" class="option-pill is-selected" data-count="20" onclick="selectDeckCount(20)">20 карт</button>
-          <button type="button" class="option-pill" data-count="35" onclick="selectDeckCount(35)">35 карт</button>
-          <button type="button" class="option-pill" data-count="0" onclick="selectDeckCount(0)">Все выбранные</button>
+        <div id="depthGrid" class="two-to-four-grid">
+          <button type="button" class="depth-choice-btn is-chosen" data-mode="warm" onclick="chooseDepthMode('warm')">Тёплый старт · 12</button>
+          <button type="button" class="depth-choice-btn" data-mode="deep" onclick="chooseDepthMode('deep')">Глубокий вечер · 20</button>
+          <button type="button" class="depth-choice-btn" data-mode="long" onclick="chooseDepthMode('long')">Долгий разговор · 35</button>
+          <button type="button" class="depth-choice-btn" data-mode="all" onclick="chooseDepthMode('all')">Все выбранные</button>
         </div>
       </div>
 
-      <div class="panel-divider"></div>
+      <div class="section-rule"></div>
 
-      <!-- Имена и подсказка хода -->
+      <!-- Имена партнёров и очередность хода -->
       <div>
-        <div class="block-header">
-          <span class="block-title">Вдвоём</span>
+        <div class="section-top">
+          <span class="section-tag">Очередь и имена</span>
         </div>
-        <div class="names-row">
-          <input type="text" id="partnerOneField" class="name-field" maxlength="18" placeholder="Имя первого">
-          <input type="text" id="partnerTwoField" class="name-field" maxlength="18" placeholder="Имя второго">
+        <div class="partners-grid">
+          <input type="text" id="firstPartnerInput" class="partner-input" maxlength="18" placeholder="Имя первого">
+          <input type="text" id="secondPartnerInput" class="partner-input" maxlength="18" placeholder="Имя второго">
         </div>
-        <label class="turn-toggle-row">
-          <input type="checkbox" id="turnIndicatorBox" checked>
-          <span>Подсказывать, чей ход отвечать</span>
+        <label class="turn-check-label">
+          <input type="checkbox" id="showTurnCheck" checked>
+          <span>Подсказывать, чей ход на карточке</span>
         </label>
       </div>
 
-      <div class="desktop-start-box">
-        <button type="button" class="primary-amber-btn" onclick="launchSelectedDeck()">Открыть колоду</button>
+      <div class="desktop-cta-wrap">
+        <button type="button" class="primary-cta-btn" onclick="startSelectedDeck()">Начать игру</button>
       </div>
-    </div>
-
-    <!-- Нижняя гирлянда -->
-    <div class="bottom-garland" aria-hidden="true">
-      <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass frost"></span></span><span class="garland-cord-h"></span>
-      <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span><span class="garland-cord-h"></span>
-      <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass ember"></span></span><span class="garland-cord-h"></span>
-      <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass"></span></span><span class="garland-cord-h"></span>
-      <span class="lamp-node"><span class="lamp-cap"></span><span class="lamp-glass frost"></span></span>
     </div>
   </main>
 
-  <!-- Нижняя кнопка на телефоне -->
-  <div id="mobileStartBar" class="mobile-sticky-cta">
-    <button type="button" class="primary-amber-btn" onclick="launchSelectedDeck()">Открыть колоду</button>
+  <!-- Нижняя фиксированная кнопка запуска на мобильных -->
+  <div id="mobileStickyBar" class="mobile-bottom-cta">
+    <button type="button" class="primary-cta-btn" onclick="startSelectedDeck()">Начать игру</button>
   </div>
 
   <!-- ЭКРАН 2: ИГРОВОЙ СТОЛ -->
-  <section id="tableScreen" class="page-shell table-screen hidden">
-    <div class="round-bar">
-      <div class="round-bar-top">
-        <button type="button" class="subtle-btn" onclick="goHome()">
+  <section id="gameTableScreen" class="app-container game-table-wrap hidden">
+    <div class="progress-header">
+      <div class="progress-top-row">
+        <button type="button" class="ghost-action-btn" onclick="returnToLobby()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M14.7 6.7a1 1 0 0 1 0 1.4L10.8 12l3.9 3.9a1 1 0 1 1-1.4 1.4l-4.6-4.6a1 1 0 0 1 0-1.4l4.6-4.6a1 1 0 0 1 1.4 0z"/>
           </svg>
-          <span>Темы</span>
+          <span>К темам</span>
         </button>
 
         <span style="font-weight:600;">
-          <span id="deckPosNow" style="color:var(--bulb-gold);">1</span> / <span id="deckPosTotal">20</span>
+          <span id="currentCardNum" style="color:var(--accent-ice);">1</span> / <span id="totalDeckNum">12</span>
         </span>
 
-        <button type="button" class="subtle-btn" onclick="reshuffleRound()" title="Перемешать заново">
+        <button type="button" class="ghost-action-btn" onclick="reshuffleCurrentDeck()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 4a8 8 0 0 1 7.45 5.05l1.45-1.45 1.4 1.4-3.8 3.8-3.8-3.8 1.4-1.4 1.55 1.55A6 6 0 1 0 18 12h2a8 8 0 1 1-8-8z"/>
           </svg>
           <span>Перемешать</span>
         </button>
       </div>
-      <div class="round-track">
-        <div id="deckProgressFill" class="round-fill"></div>
+      <div class="progress-rail">
+        <div id="progressBarFill" class="progress-fill"></div>
       </div>
     </div>
 
-    <div class="deck-viewport">
-      <div class="stack-layer-a"></div>
-      <div class="stack-layer-b"></div>
+    <div class="card-arena">
+      <div class="deck-underlay-1"></div>
+      <div class="deck-underlay-2"></div>
 
-      <div id="cardPivot" class="card-pivot card-draw" onclick="flipCurrentCard(event)">
-        <span id="badgeNext" class="gesture-pill go-next">Дальше</span>
-        <span id="badgeLater" class="gesture-pill go-later">Позже</span>
+      <div id="card3dInner" class="card-3d-inner card-stage-enter" onclick="handleCardTap(event)">
+        <span id="swipeNextBadge" class="swipe-tag tag-next">Дальше</span>
+        <span id="swipeLaterBadge" class="swipe-tag tag-later">Позже</span>
 
-        <!-- Лицевая сторона карточки -->
-        <div class="card-face card-front">
-          <div class="card-inner-frame"></div>
+        <!-- Лицевая сторона -->
+        <div class="card-face-side card-face-front">
+          <div class="card-trim-line"></div>
 
-          <div class="card-top-meta">
-            <span id="frontTopicTag" class="card-topic-tag"></span>
-            <span id="frontCardCode" style="font-size:11px; font-weight:600; color:#475569;">#001</span>
+          <div class="card-head-row">
+            <span id="cardTopicLabel" class="card-category-chip"></span>
+            <span id="cardNumberLabel" style="font-size:11px; font-weight:600; color:#3b4e6b;">#001</span>
           </div>
 
-          <div id="turnChipHolder">
-            <button type="button" class="card-turn-pill" onclick="cycleTurn(event)">
+          <div id="turnBadgeSlot">
+            <button type="button" class="turn-pill-btn" onclick="rotateTurnSpeaker(event)">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <circle cx="12" cy="7.5" r="3.5"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0v.5h-13v-.5z"/>
               </svg>
-              <span id="turnChipText">Отвечают оба</span>
+              <span id="turnSpeakerText">Отвечают оба</span>
             </button>
           </div>
 
-          <div class="card-quote-zone">
-            <p id="cardQuestionBody" class="card-quote-text font-editorial"></p>
+          <div class="card-prompt-area">
+            <p id="cardQuestionText" class="card-prompt-copy serif-display"></p>
           </div>
 
-          <div class="card-bottom-meta">
+          <div class="card-foot-row">
             <span>нажмите — таймер 60 сек</span>
-            <button type="button" id="cardHeartBtn" class="heart-btn" onclick="toggleSavedCard(event)" title="Сохранить в избранное">
+            <button type="button" id="cardLikeBtn" class="like-heart-btn" onclick="toggleCardFavorite(event)" title="Добавить в избранное">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 20.5l-1.4-1.27C5.4 14.58 2 11.5 2 7.75 2 4.9 4.24 2.75 7.1 2.75c1.64 0 3.22.76 4.25 1.97l.65.77.65-.77A5.57 5.57 0 0 1 16.9 2.75C19.76 2.75 22 4.9 22 7.75c0 3.75-3.4 6.83-8.6 11.49L12 20.5z"/>
               </svg>
@@ -1306,728 +1381,823 @@
           </div>
         </div>
 
-        <!-- Оборот карточки: таймер размышления на 60 секунд -->
-        <div class="card-face card-back">
-          <div class="card-inner-frame" style="border-color: rgba(243, 181, 98, 0.22);"></div>
+        <!-- Оборот карточки: таймер на 60 секунд -->
+        <div class="card-face-side card-face-back">
+          <div class="card-trim-line" style="border-color: rgba(77, 156, 255, 0.24);"></div>
 
-          <div style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--bulb-gold);">
+          <div style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent-ice);">
             Между нами
           </div>
 
           <div style="max-width:290px;">
-            <div style="width:46px; height:46px; margin:0 auto 10px; border-radius:50%; background:rgba(243,181,98,0.12); border:1px solid var(--border-amber); color:var(--bulb-gold); display:flex; align-items:center; justify-content:center;">
+            <div style="width:46px; height:46px; margin:0 auto 10px; border-radius:50%; background:rgba(77,156,255,0.14); border:1px solid var(--line-sapphire); color:var(--accent-ice); display:flex; align-items:center; justify-content:center;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4l3.2 1.9-1 1.7L11 13.6V7h2v5.4z"/>
               </svg>
             </div>
-            <h2 class="font-editorial" style="margin:0 0 6px; font-size:27px; font-weight:700;">Минута на подумать</h2>
-            <p id="backNoteText" style="margin:0 0 14px; font-size:13px; line-height:1.45; color:var(--ink-muted);"></p>
+            <h2 class="serif-display" style="margin:0 0 6px; font-size:27px; font-weight:700;">Минута на подумать</h2>
+            <p id="cardBackHintText" style="margin:0 0 14px; font-size:13px; line-height:1.45; color:var(--ink-muted);"></p>
 
-            <button type="button" class="timer-trigger" onclick="togglePauseTimer(event)">
+            <button type="button" class="timer-action-btn" onclick="toggleSixtyTimer(event)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4l3.2 1.9-1 1.7L11 13.6V7h2v5.4z"/>
               </svg>
-              <span id="timerBtnText">Запустить 60 сек</span>
+              <span id="timerToggleLabel">Запустить 60 сек</span>
             </button>
-            <div id="timerClock" class="timer-readout hidden">01:00</div>
+            <div id="timerDisplayReadout" class="timer-digits hidden">01:00</div>
           </div>
 
-          <div style="font-size:11px; color:var(--ink-dim);">
-            Нажмите на карточку, чтобы вернуться к вопросу
+          <div style="font-size:11px; color:var(--ink-faint);">
+            Нажмите на карту, чтобы вернуться к вопросу
           </div>
         </div>
       </div>
     </div>
 
-    <div class="controls-dock">
-      <div class="controls-row">
-        <button type="button" id="postponeBtn" class="secondary-deck-btn" onclick="postponeCard()">
+    <div class="deck-controls">
+      <div class="deck-buttons-grid">
+        <button type="button" id="deferCardBtn" class="later-deck-btn" onclick="deferCurrentCard()">
           <span>Позже</span>
         </button>
-        <button type="button" class="primary-deck-btn" onclick="nextCardInDeck()">
+        <button type="button" class="next-deck-btn" onclick="advanceToNextCard()">
           <span>Следующая</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4l4.3-4.3H4a1 1 0 1 1 0-2h13.6l-4.3-4.3a1 1 0 0 1 0-1.4z"/>
           </svg>
         </button>
       </div>
-      <div class="deck-hint">Свайп влево — следующая · вправо — отложить на конец колоды</div>
+      <div class="gesture-caption">Свайп влево — следующая · вправо — отложить в конец</div>
     </div>
   </section>
 
-  <!-- ЭКРАН 3: ИТОГ РАУНДА -->
-  <section id="completeScreen" class="page-shell hidden">
-    <div class="winter-panel summary-card">
-      <div style="width:56px; height:56px; margin:0 auto 12px; border-radius:50%; background:rgba(243,181,98,0.12); border:1px solid var(--border-amber); color:var(--bulb-gold); display:flex; align-items:center; justify-content:center;">
+  <!-- ЭКРАН 3: ФИНАЛ РАУНДА -->
+  <section id="roundCompleteScreen" class="app-container hidden">
+    <div class="settings-surface summary-box">
+      <div style="width:56px; height:56px; margin:0 auto 12px; border-radius:50%; background:rgba(77,156,255,0.14); border:1px solid var(--line-sapphire); color:var(--accent-ice); display:flex; align-items:center; justify-content:center;">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2.5l2.5 5.3 5.8.8-4.2 4.1 1 5.8-5.1-2.7-5.1 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/>
         </svg>
       </div>
-      <h2 class="font-editorial" style="margin:0; font-size:32px; font-weight:700;">Карты в колоде закончились</h2>
+      <h2 class="serif-display" style="margin:0; font-size:31px; font-weight:700;">Раунд завершён</h2>
       <p style="margin:6px 0 0; font-size:13px; color:var(--ink-muted);">
-        Можно перемешать тот же набор в новом порядке или выбрать другие темы.
+        Можно перемешать колоду без повторов или собрать новый набор тем.
       </p>
 
-      <div class="summary-stats">
-        <div class="stat-box">
-          <div id="doneCountVal" class="stat-num">20</div>
-          <div class="stat-caption">Открыто карт</div>
+      <div class="summary-metrics">
+        <div class="metric-card">
+          <div id="completedCardsStat" class="metric-number">12</div>
+          <div class="metric-label">Карт открыто</div>
         </div>
-        <div class="stat-box">
-          <div id="favCountVal" class="stat-num" style="color:#e87a84;">0</div>
-          <div class="stat-caption">В избранном</div>
+        <div class="metric-card">
+          <div id="savedCardsStat" class="metric-number" style="color:#ff5964;">0</div>
+          <div class="metric-label">В избранном</div>
         </div>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="button" class="primary-amber-btn" onclick="reshuffleRound()">Перемешать колоду заново</button>
-        <button type="button" class="secondary-deck-btn" style="width:100%;" onclick="openSavedDrawer()">Открыть избранное</button>
-        <button type="button" class="subtle-btn" style="align-self:center;" onclick="goHome()">К выбору тем</button>
+        <button type="button" class="primary-cta-btn" onclick="reshuffleCurrentDeck()">Перемешать заново</button>
+        <button type="button" class="later-deck-btn" style="width:100%;" onclick="openFavoritesModal()">Открыть избранное</button>
+        <button type="button" class="ghost-action-btn" style="align-self:center;" onclick="returnToLobby()">Выбрать другие темы</button>
       </div>
     </div>
   </section>
 
   <!-- МОДАЛЬНОЕ ОКНО ИЗБРАННОГО -->
-  <div id="savedDrawer" class="drawer-backdrop" onclick="handleBackdropClose(event)">
-    <div class="drawer-panel">
-      <div class="drawer-head">
-        <h3 class="font-editorial" style="margin:0; font-size:24px; font-weight:700;">Избранные вопросы</h3>
-        <button type="button" class="subtle-btn" onclick="closeSavedDrawer()" title="Закрыть">
+  <div id="favoritesModal" class="modal-overlay" onclick="handleModalOverlayClick(event)">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 class="serif-display" style="margin:0; font-size:23px; font-weight:700;">Избранное</h3>
+        <button type="button" class="ghost-action-btn" onclick="closeFavoritesModal()" title="Закрыть">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5z"/>
           </svg>
         </button>
       </div>
-      <div id="savedDrawerBody" class="drawer-body"></div>
-      <div class="drawer-foot">
-        <button type="button" class="secondary-deck-btn" style="min-height:40px; font-size:12px;" onclick="copySavedQuestions()">Скопировать список</button>
-        <button type="button" class="secondary-deck-btn" style="min-height:40px; font-size:12px;" onclick="closeSavedDrawer()">Закрыть</button>
+      <div id="favoritesListContainer" class="modal-scroll"></div>
+      <div class="modal-bottom">
+        <button type="button" class="later-deck-btn" style="min-height:40px; font-size:12px;" onclick="copyFavoritesList()">Скопировать список</button>
+        <button type="button" class="later-deck-btn" style="min-height:40px; font-size:12px;" onclick="closeFavoritesModal()">Закрыть</button>
       </div>
     </div>
   </div>
 
   <!-- Короткое уведомление -->
-  <div id="noticeToast" class="notice-toast"></div>
+  <div id="toastBanner" class="toast-banner"></div>
 
   <script>
-    /* Чёткие геометрические иконки для 8 тем */
-    const TOPIC_SVG = {
-      closeness: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5l-1.4-1.27C5.4 14.58 2 11.5 2 7.75 2 4.9 4.24 2.75 7.1 2.75c1.64 0 3.22.76 4.25 1.97l.65.77.65-.77A5.57 5.57 0 0 1 16.9 2.75C19.76 2.75 22 4.9 22 7.75c0 3.75-3.4 6.83-8.6 11.49L12 20.5z"/></svg>',
-      past: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4l3.2 1.9-1 1.7L11 13.6V7h2v5.4z"/></svg>',
-      future: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.5 5.3 5.8.8-4.2 4.1 1 5.8-5.1-2.7-5.1 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/></svg>',
-      honesty: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><circle cx="12" cy="11.5" r="2"/></svg>',
-      rituals: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h13a4 4 0 0 1 0 8h-1v1a2 2 0 0 1-2 2H8a4 4 0 0 1-4-4V9zm13 2v4a2 2 0 0 0 0-4z"/></svg>',
-      laughter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-      boundaries: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12l3 3 5-6"/><rect x="3" y="4" width="18" height="16" rx="4"/></svg>',
-      adult: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2.5c.3 2.7-1.1 4.5-2.3 5.8-.7-.8-1.1-1.9-1-3.1C7.8 7 6.5 9.6 6.5 12.2A5.5 5.5 0 0 0 12 17.7a5.5 5.5 0 0 0 5.5-5.5c0-3.9-2.1-7.4-4-9.7z"/></svg>'
+    /* =========================================================================
+       7. ИКОНКИ, 8 КАТЕГОРИЙ И 200 ЕСТЕСТВЕННЫХ ВОПРОСОВ НА РУССКОМ
+       ========================================================================= */
+    const CATEGORY_ICONS = {
+      closeness: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5l-1.4-1.27C5.4 14.58 2 11.5 2 7.75 2 4.9 4.24 2.75 7.1 2.75c1.64 0 3.22.76 4.25 1.97l.65.77.65-.77A5.57 5.57 0 0 1 16.9 2.75C19.76 2.75 22 4.9 22 7.75c0 3.75-3.4 6.83-8.6 11.49L12 20.5z"/></svg>',
+      past: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4l3.2 1.9-1 1.7L11 13.6V7h2v5.4z"/></svg>',
+      future: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.5 5.3 5.8.8-4.2 4.1 1 5.8-5.1-2.7-5.1 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/></svg>',
+      honesty: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><circle cx="12" cy="11.5" r="2"/></svg>',
+      rituals: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h13a4 4 0 0 1 0 8h-1v1a2 2 0 0 1-2 2H8a4 4 0 0 1-4-4V9zm13 2v4a2 2 0 0 0 0-4z"/></svg>',
+      laughter: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"/></svg>',
+      boundaries: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12l3 3 5-6"/><rect x="3" y="4" width="18" height="16" rx="4"/></svg>',
+      adult: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2.5c.3 2.7-1.1 4.5-2.3 5.8-.7-.8-1.1-1.9-1-3.1C7.8 7 6.5 9.6 6.5 12.2A5.5 5.5 0 0 0 12 17.7a5.5 5.5 0 0 0 5.5-5.5c0-3.9-2.1-7.4-4-9.7z"/></svg>'
     };
 
-    /* 8 тем для пар */
-    const TOPICS = [
-      { id: 'closeness', name: 'Близость', hint: 'Тепло и связь', icon: 'closeness' },
-      { id: 'past', name: 'Прошлое', hint: 'Память и вехи', icon: 'past' },
-      { id: 'future', name: 'Будущее', hint: 'Мечты и планы', icon: 'future' },
-      { id: 'honesty', name: 'Честность', hint: 'Прямо о главном', icon: 'honesty' },
-      { id: 'rituals', name: 'Ритуалы', hint: 'Быт и привычки', icon: 'rituals' },
-      { id: 'laughter', name: 'Смех и лёгкость', hint: 'Ирония и игра', icon: 'laughter' },
-      { id: 'boundaries', name: 'Границы и забота', hint: 'Опора и бережность', icon: 'boundaries' },
-      { id: 'adult', name: '18+', hint: 'Страсть и желания', icon: 'adult' }
+    const CATEGORIES = [
+      { id: 'closeness', title: 'Близость', sub: 'Тепло и связь', icon: 'closeness' },
+      { id: 'past', title: 'Прошлое', sub: 'Память и вехи', icon: 'past' },
+      { id: 'future', title: 'Будущее', sub: 'Мечты и планы', icon: 'future' },
+      { id: 'honesty', title: 'Честность', sub: 'Прямо о важном', icon: 'honesty' },
+      { id: 'rituals', title: 'Ритуалы', sub: 'Быт и привычки', icon: 'rituals' },
+      { id: 'laughter', title: 'Смех и лёгкость', sub: 'Юмор и игра', icon: 'laughter' },
+      { id: 'boundaries', title: 'Границы и забота', sub: 'Опора и бережность', icon: 'boundaries' },
+      { id: 'adult', title: '18+', sub: 'Страсть и желания', icon: 'adult' }
     ];
 
-    const PAUSE_NOTES = [
-      'Не спешите — иногда пауза говорит не хуже слов.',
-      'Можно ответить коротко или отложить карту на другой вечер.',
-      'Посмотрите друг на друга и скажите то, что первому пришло в голову.',
-      'В этом разговоре нет правильных и неправильных ответов.'
+    const REFLECTION_NOTES = [
+      'Не спешите — короткая пауза часто помогает услышать главное.',
+      'Можно ответить прямо сейчас или отложить карту на другой вечер.',
+      'Посмотрите друг на друга и скажите первое честное наблюдение.',
+      'В этом разговоре нет правильных или неправильных формулировок.'
     ];
 
-    /* 160 естественных вопросов по 8 темам (по 20 вопросов в каждой теме) */
-    const QUESTIONS = [
-      // 1. Близость (20)
-      { id: 1, topic: 'closeness', text: 'В какой момент за последние недели ты чувствовал(а) между нами самую живую связь?' },
-      { id: 2, topic: 'closeness', text: 'Какое прикосновение от меня в обычный день успокаивает тебя быстрее всего?' },
-      { id: 3, topic: 'closeness', text: 'Когда рядом со мной тебе проще всего отпустить контроль и выдохнуть?' },
-      { id: 4, topic: 'closeness', text: 'Что для тебя важнее в моменты тишины вдвоём: просто быть рядом или говорить о чём-то?' },
-      { id: 5, topic: 'closeness', text: 'Какой мой взгляд или жест чаще всего заставляет тебя улыбнуться изнутри?' },
-      { id: 6, topic: 'closeness', text: 'Когда ты в последний раз поймал(а) себя на мысли: «мне так хорошо с этим человеком»?' },
-      { id: 7, topic: 'closeness', text: 'Какая форма тепла тебе сейчас ближе: долгие объятия, тёплые слова или совместное дело?' },
-      { id: 8, topic: 'closeness', text: 'В чём мы с тобой понимаем друг друга почти без слов?' },
-      { id: 9, topic: 'closeness', text: 'Какой момент нашего общения на этой неделе ты бы оставил(а) в памяти надолго?' },
-      { id: 10, topic: 'closeness', text: 'Что помогает тебе снова почувствовать близость, если день выдался холодным и суетливым?' },
-      { id: 11, topic: 'closeness', text: 'Какой наш нежный привычный момент ты особенно ценишь перед сном?' },
-      { id: 12, topic: 'closeness', text: 'Когда ты смотришь на меня со стороны в обычной жизни, что первое приходит в голову?' },
-      { id: 13, topic: 'closeness', text: 'Как ты замечаешь, что я соскучился(ась) по тебе, даже если не говорю это прямо?' },
-      { id: 14, topic: 'closeness', text: 'Какое слово или обращение от меня отзывается в тебе теплее всего?' },
-      { id: 15, topic: 'closeness', text: 'Что делает наши разговоры по душам особенно настоящими?' },
-      { id: 16, topic: 'closeness', text: 'В какой обстановке нам лучше всего удаётся сблизиться: дома в пледе или в дороге?' },
-      { id: 17, topic: 'closeness', text: 'Чего в нашей близости сейчас хочется чуть больше — просто ради удовольствия?' },
-      { id: 18, topic: 'closeness', text: 'Какой момент уязвимости между нами сделал нас ближе, а не дальше?' },
-      { id: 19, topic: 'closeness', text: 'Как нам сохранить эту тонкую нить внимания, когда оба завалены делами?' },
-      { id: 20, topic: 'closeness', text: 'За что в нашей близости ты сегодня чувствуешь самую тихую благодарность?' },
+    const QUESTIONS_BANK = [
+      // 1. Близость (25)
+      { id: 1, category: 'closeness', text: 'В какой момент за последние недели ты почувствовал(а) между нами самую живую связь?' },
+      { id: 2, category: 'closeness', text: 'Какое прикосновение с моей стороны в обычный день успокаивает тебя быстрее всего?' },
+      { id: 3, category: 'closeness', text: 'Когда рядом со мной тебе проще всего отпустить напряжение и выдохнуть?' },
+      { id: 4, category: 'closeness', text: 'Что тебе важнее в минуты тишины вдвоём: просто быть рядом или говорить о чём-то?' },
+      { id: 5, category: 'closeness', text: 'Какой мой взгляд или жест чаще всего вызывает у тебя тёплую улыбку?' },
+      { id: 6, category: 'closeness', text: 'Когда ты недавно поймал(а) себя на мысли: «мне так спокойно и хорошо рядом с этим человеком»?' },
+      { id: 7, category: 'closeness', text: 'Какой язык тепла тебе сейчас ближе: долгие объятия, слова или совместное дело?' },
+      { id: 8, category: 'closeness', text: 'В чём мы с тобой понимаем друг друга почти без лишних слов?' },
+      { id: 9, category: 'closeness', text: 'Какой момент нашего общения на этой неделе хочется сохранить в памяти подольше?' },
+      { id: 10, category: 'closeness', text: 'Что помогает тебе снова почувствовать близость после тяжёлого и шумного дня?' },
+      { id: 11, category: 'closeness', text: 'Какая привычная мелочь перед сном делает наши вечера особенно тёплыми?' },
+      { id: 12, category: 'closeness', text: 'Когда ты смотришь на меня в обычной бытовой суете, что первое приходит в голову?' },
+      { id: 13, category: 'closeness', text: 'Как ты чувствуешь, что я скучаю по тебе, даже если не говорю об этом вслух?' },
+      { id: 14, category: 'closeness', text: 'Какое обращение или слово от меня отзывается внутри теплее всего?' },
+      { id: 15, category: 'closeness', text: 'Что делает наши разговоры по душам особенно доверительными?' },
+      { id: 16, category: 'closeness', text: 'В какой обстановке нам легче всего сблизиться: дома под пледом или на прогулке?' },
+      { id: 17, category: 'closeness', text: 'Чего в нашей близости сейчас хочется чуть больше — просто ради радости?' },
+      { id: 18, category: 'closeness', text: 'Какой момент уязвимости между нами сделал нас ближе друг к другу?' },
+      { id: 19, category: 'closeness', text: 'Как нам не терять ощущение «мы», когда у обоих много задач и дел?' },
+      { id: 20, category: 'closeness', text: 'За что в нашей близости ты сегодня чувствуешь самую тихую благодарность?' },
+      { id: 21, category: 'closeness', text: 'По каким признакам ты понимаешь, что между нами снова полный лад?' },
+      { id: 22, category: 'closeness', text: 'Какое моё действие сразу возвращает тебе ощущение домашнего уюта?' },
+      { id: 23, category: 'closeness', text: 'В какой ситуации ты особенно ясно чувствуешь доверие ко мне?' },
+      { id: 24, category: 'closeness', text: 'Что делает наш долгий взгляд друг на друга таким тёплым без слов?' },
+      { id: 25, category: 'closeness', text: 'Какой наш вечер за последнее время хочется повторить почти без изменений?' },
 
-      // 2. Прошлое (20)
-      { id: 21, topic: 'past', text: 'Какая деталь с нашей самой первой встречи запомнилась тебе ярче всего?' },
-      { id: 22, topic: 'past', text: 'Какое место на карте теперь навсегда связано для тебя с нами?' },
-      { id: 23, topic: 'past', text: 'Какая песня или звук сразу возвращают тебя в начало нашей истории?' },
-      { id: 24, topic: 'past', text: 'Какой случай помог нам сблизиться, хотя могло сложиться иначе?' },
-      { id: 25, topic: 'past', text: 'Какой наш прошлый вечер или поездка кажутся тебе почти кинематографичными?' },
-      { id: 26, topic: 'past', text: 'В какой день ты впервые подумал(а), что между нами начинается что-то серьёзное?' },
-      { id: 27, topic: 'past', text: 'Какое старое воспоминание о нас мы давно не вспоминали, но стоит обсудить?' },
-      { id: 28, topic: 'past', text: 'Какая трудность в прошлом проверила нас и показала, что мы умеем держаться друг за друга?' },
-      { id: 29, topic: 'past', text: 'Что из нашего прошлого ты бы с удовольствием прожил(а) ещё раз в замедленном темпе?' },
-      { id: 30, topic: 'past', text: 'Какой мой поступок из прошлого до сих пор вызывает у тебя уважение или тепло?' },
-      { id: 31, topic: 'past', text: 'Каким ты был(а) до нашей встречи и что в тебе заметно изменилось с тех пор?' },
-      { id: 32, topic: 'past', text: 'Какой разговор до глубокой ночи в прошлом запомнился тебе лучше всего?' },
-      { id: 33, topic: 'past', text: 'Было ли что-то в начале отношений, что ты тогда понял(а) неверно, а потом увидели иначе?' },
-      { id: 34, topic: 'past', text: 'Какое совместное фото или кадр из памяти хочется сейчас открыть в голове?' },
-      { id: 35, topic: 'past', text: 'Какой зимний день с нами раньше грел тебя сильнее всего?' },
-      { id: 36, topic: 'past', text: 'За какой период нашего пути ты испытываешь особую признательность?' },
-      { id: 37, topic: 'past', text: 'Какое неожиданное решение в прошлом обернулось для нас удачей?' },
-      { id: 38, topic: 'past', text: 'Что ты тогда не сказал(а) вслух, но теперь легко можешь рассказать?' },
-      { id: 39, topic: 'past', text: 'Какая мелочь из прошлого показывает, насколько мы выросли как пара?' },
-      { id: 40, topic: 'past', text: 'Если бы можно было забрать одно воспоминание о нас в зиму — какое бы это было?' },
+      // 2. Прошлое (25)
+      { id: 26, category: 'past', text: 'Какая деталь с нашей самой первой встречи врезалась в память ярче всего?' },
+      { id: 27, category: 'past', text: 'Какое место теперь навсегда связано для тебя с нашей историей?' },
+      { id: 28, category: 'past', text: 'Какая мелодия или песня сразу возвращает тебя в начало наших отношений?' },
+      { id: 29, category: 'past', text: 'Какой случай помог нам сблизиться, хотя могло сложиться иначе?' },
+      { id: 30, category: 'past', text: 'Какой наш прошлый вечер или поездка кажутся тебе почти кинематографичными?' },
+      { id: 31, category: 'past', text: 'В какой день ты впервые подумал(а), что между нами начинается нечто важное?' },
+      { id: 32, category: 'past', text: 'Какое общее воспоминание мы давно не вспоминали, но стоит обсудить?' },
+      { id: 33, category: 'past', text: 'Какое испытание в прошлом показало, что мы умеем держаться друг за друга?' },
+      { id: 34, category: 'past', text: 'Какой момент из нашего прошлого ты бы прожил(а) ещё раз в замедленном темпе?' },
+      { id: 35, category: 'past', text: 'Какой мой поступок из прошлого до сих пор вызывает у тебя тепло?' },
+      { id: 36, category: 'past', text: 'Каким ты был(а) до нашей встречи и что в тебе заметно изменилось с тех пор?' },
+      { id: 37, category: 'past', text: 'Какой ночной разговор в прошлом запомнился тебе лучше всего?' },
+      { id: 38, category: 'past', text: 'Было ли что-то в начале, что ты сначала понял(а) не так, а потом увидел(а) иначе?' },
+      { id: 39, category: 'past', text: 'Какой кадр из нашей общей памяти хочется сейчас мысленно прокрутить?' },
+      { id: 40, category: 'past', text: 'Какой зимний день с нами раньше грел тебя сильнее всего?' },
+      { id: 41, category: 'past', text: 'За какой этап нашего пути ты испытываешь особую признательность?' },
+      { id: 42, category: 'past', text: 'Какое спонтанное решение в прошлом обернулось для нас удачей?' },
+      { id: 43, category: 'past', text: 'Что ты тогда не сказал(а) вслух, но теперь легко можешь рассказать?' },
+      { id: 44, category: 'past', text: 'Какая мелочь из прошлого показывает, как мы выросли как пара?' },
+      { id: 45, category: 'past', text: 'Если бы можно было забрать одно воспоминание о нас в этот вечер — какое бы выбрал(а)?' },
+      { id: 46, category: 'past', text: 'Какое твоё самое первое впечатление обо мне оказалось точным?' },
+      { id: 47, category: 'past', text: 'А какое первое впечатление со временем полностью изменилось?' },
+      { id: 48, category: 'past', text: 'Какая совместная дорога или переезд стали для нас важной точкой?' },
+      { id: 49, category: 'past', text: 'Какую нашу общую историю ты любишь пересказывать больше всего?' },
+      { id: 50, category: 'past', text: 'Что в нашем прошлом ты бы не стал(а) менять, зная, как всё сложилось?' },
 
-      // 3. Будущее (20)
-      { id: 41, topic: 'future', text: 'Куда бы ты хотел(а) уехать со мной следующей зимой или весной?' },
-      { id: 42, topic: 'future', text: 'Какой образ нашего общего дома через пару лет греет тебя больше всего?' },
-      { id: 43, topic: 'future', text: 'Какое одно путешествие нам обязательно нужно совершить вдвоём?' },
-      { id: 44, topic: 'future', text: 'Как выглядит твой идеальный спокойный день с нами через три года?' },
-      { id: 45, topic: 'future', text: 'Какую новую привычку или занятие мы могли бы начать вместе в этом сезоне?' },
-      { id: 46, topic: 'future', text: 'Где тебе хотелось бы пожить пару недель ради смены воздуха и ритма?' },
-      { id: 47, topic: 'future', text: 'Какую большую мечту легче осуществить, когда мы идём к ней рядом?' },
-      { id: 48, topic: 'future', text: 'Что нам важно беречь, когда жизнь станет более плотной и взрослой?' },
-      { id: 49, topic: 'future', text: 'Каким ты хочешь видеть наш праздник через год — в каком месте и с кем?' },
-      { id: 50, topic: 'future', text: 'От какого лишнего шума нам стоит освободить нашу жизнь в ближайший год?' },
-      { id: 51, topic: 'future', text: 'Какой проект или задумку нам было бы интересно собрать своими руками?' },
-      { id: 52, topic: 'future', text: 'Как нам не растерять лёгкость и любопытство друг к другу со временем?' },
-      { id: 53, topic: 'future', text: 'Какое место на природе ты мечтаешь показать мне впервые?' },
-      { id: 54, topic: 'future', text: 'О чём ты надеешься для нас двоих в будущем, но пока редко говоришь вслух?' },
-      { id: 55, topic: 'future', text: 'Какой бытовой комфорт в будущем сделает наши будни заметно проще?' },
-      { id: 56, topic: 'future', text: 'Как мы будем поддерживать друг друга, если у кого-то начнутся резкие перемены?' },
-      { id: 57, topic: 'future', text: 'Какое маленькое приключение можно устроить уже в ближайшие выходные?' },
-      { id: 58, topic: 'future', text: 'За какие сегодняшние решения мы скажем себе спасибо в будущем?' },
-      { id: 59, topic: 'future', text: 'Каким человеком ты хочешь быть для меня через несколько лет?' },
-      { id: 60, topic: 'future', text: 'Какую общую традицию мы могли бы передать дальше в свою жизнь?' },
+      // 3. Будущее (25)
+      { id: 51, category: 'future', text: 'Куда бы ты хотел(а) уехать со мной следующей зимой или весной?' },
+      { id: 52, category: 'future', text: 'Какой образ нашего общего дома в будущем греет тебя сильнее всего?' },
+      { id: 53, category: 'future', text: 'Какое одно путешествие нам обязательно нужно совершить вдвоём?' },
+      { id: 54, category: 'future', text: 'Как выглядит твой идеальный спокойный день с нами через пару лет?' },
+      { id: 55, category: 'future', text: 'Какую новую привычку или хобби мы могли бы начать вместе в этом сезоне?' },
+      { id: 56, category: 'future', text: 'Где тебе хотелось бы пожить пару недель ради смены воздуха и ритма?' },
+      { id: 57, category: 'future', text: 'Какую большую цель легче осуществить, когда мы идём к ней рядом?' },
+      { id: 58, category: 'future', text: 'Что нам важно беречь, когда повседневных дел станет ещё больше?' },
+      { id: 59, category: 'future', text: 'Каким ты хочешь видеть наш праздник через год — в каком месте и в какой атмосфере?' },
+      { id: 60, category: 'future', text: 'От какого лишнего шума нам стоит освободить жизнь в ближайший год?' },
+      { id: 61, category: 'future', text: 'Какую совместную задумку нам было бы интересно собрать своими руками?' },
+      { id: 62, category: 'future', text: 'Как нам сохранить лёгкость и живой интерес друг к другу на долгие годы?' },
+      { id: 63, category: 'future', text: 'Какое место на природе ты мечтаешь показать мне впервые?' },
+      { id: 64, category: 'future', text: 'О чём ты мечтаешь для нас двоих в будущем, но пока редко говоришь вслух?' },
+      { id: 65, category: 'future', text: 'Какой бытовой комфорт сделает наши будущие будни заметно легче?' },
+      { id: 66, category: 'future', text: 'Как мы будем поддерживать друг друга при резких переменах в жизни?' },
+      { id: 67, category: 'future', text: 'Какое небольшое приключение можно устроить уже на ближайших выходных?' },
+      { id: 68, category: 'future', text: 'За какие сегодняшние решения мы скажем себе спасибо через несколько лет?' },
+      { id: 69, category: 'future', text: 'Каким человеком ты хочешь быть для меня в ближайшие годы?' },
+      { id: 70, category: 'future', text: 'Какую общую традицию нам хочется закрепить в нашей жизни надолго?' },
+      { id: 71, category: 'future', text: 'Какой фильм, книгу или место мы откладывали, но точно сделаем вместе?' },
+      { id: 72, category: 'future', text: 'Как ты представляешь наш отдых мечты без спешки и будильников?' },
+      { id: 73, category: 'future', text: 'Какую цель этого года хочется закрыть плечом к плечу?' },
+      { id: 74, category: 'future', text: 'Какой уголок в доме хочется обустроить специально для нас двоих?' },
+      { id: 75, category: 'future', text: 'О чём тебе хочется пофантазировать для нас прямо сейчас без оглядки на сроки?' },
 
-      // 4. Честность (20)
-      { id: 61, topic: 'honesty', text: 'О чём тебе бывает труднее всего сказать мне прямо, без шуток и намёков?' },
-      { id: 62, topic: 'honesty', text: 'В чём ты иногда сдерживаешься рядом со мной, хотя внутри хочется иначе?' },
-      { id: 63, topic: 'honesty', text: 'Какая тревога о себе или о нас сейчас звучит тихо, но постоянно?' },
-      { id: 64, topic: 'honesty', text: 'Бывало ли, что ты согласился(ась) со мной, но на самом деле чувствовал(а) другое?' },
-      { id: 65, topic: 'honesty', text: 'Какая черта во мне иногда выбивает тебя из равновесия?' },
-      { id: 66, topic: 'honesty', text: 'В чём тебе бывает сложнее всего признаться даже самому(ой) себе?' },
-      { id: 67, topic: 'honesty', text: 'Когда тебе нужно побыть одному/одной, но неловко сказать об этом прямо?' },
-      { id: 68, topic: 'honesty', text: 'Какой комплимент или слово одобрения тебе нужно услышать, но ты ждёшь их молча?' },
-      { id: 69, topic: 'honesty', text: 'В какой ситуации недавно ты повел(а) себя не так, как хотелось бы?' },
-      { id: 70, topic: 'honesty', text: 'Что для тебя по-настоящему страшно потерять в отношениях?' },
-      { id: 71, topic: 'honesty', text: 'Бывало ли, что я обидел(а) тебя мелочью, которую сам(а) не заметил(а)?' },
-      { id: 72, topic: 'honesty', text: 'Какая часть твоей жизни сейчас требует больше честного внимания?' },
-      { id: 73, topic: 'honesty', text: 'В чём мы иногда делаем вид, что всё в порядке, хотя стоит поговорить?' },
-      { id: 74, topic: 'honesty', text: 'Что тебе помогает говорить правду мягко, без упрёков и защиты?' },
-      { id: 75, topic: 'honesty', text: 'Какое своё слабое место ты доверяешь мне больше всего?' },
-      { id: 76, topic: 'honesty', text: 'Когда ты чувствуешь себя особенно уязвимым(ой) в наших отношениях?' },
-      { id: 77, topic: 'honesty', text: 'Что в моих словах или тоне иногда звучит для тебя резче, чем я задумывал(а)?' },
-      { id: 78, topic: 'honesty', text: 'Какую правду об отношениях ты понял(а) только на собственном опыте?' },
-      { id: 79, topic: 'honesty', text: 'О чём нам стоит поговорить открыто уже в ближайшее время?' },
-      { id: 80, topic: 'honesty', text: 'За какую честность с моей стороны ты благодарен(на) больше всего?' },
+      // 4. Честность (25)
+      { id: 76, category: 'honesty', text: 'О чём тебе бывает труднее всего сказать мне прямо, без шуток и намёков?' },
+      { id: 77, category: 'honesty', text: 'В чём ты иногда сдерживаешься рядом со мной, хотя внутри хочется другого?' },
+      { id: 78, category: 'honesty', text: 'Какая тревога о себе или о нас сейчас звучит тихо, но постоянно?' },
+      { id: 79, category: 'honesty', text: 'Бывало ли, что ты соглашался(ась) со мной, но на самом деле чувствовал(а) иначе?' },
+      { id: 80, category: 'honesty', text: 'Какая моя привычка или черта иногда выбивает тебя из равновесия?' },
+      { id: 81, category: 'honesty', text: 'В чём тебе сложнее всего признаться даже самому(ой) себе?' },
+      { id: 82, category: 'honesty', text: 'Когда тебе хочется побыть наедине с собой, но неловко сказать об этом прямо?' },
+      { id: 83, category: 'honesty', text: 'Какого слова поддержки или признания тебе не хватает, но ты ждёшь молча?' },
+      { id: 84, category: 'honesty', text: 'В какой ситуации недавно ты поступил(а) не так, как хотелось бы?' },
+      { id: 85, category: 'honesty', text: 'Что для тебя по-настоящему страшно потерять в близких отношениях?' },
+      { id: 86, category: 'honesty', text: 'Бывало ли, что я задел(а) тебя мелочью, которую сам(а) даже не заметил(а)?' },
+      { id: 87, category: 'honesty', text: 'Какая сфера твоей жизни сейчас требует более честного взгляда?' },
+      { id: 88, category: 'honesty', text: 'В чём мы иногда делаем вид, что всё гладко, хотя стоит поговорить открыто?' },
+      { id: 89, category: 'honesty', text: 'Что помогает тебе говорить правду бережно, без упрёков и защиты?' },
+      { id: 90, category: 'honesty', text: 'Какую свою уязвимость ты доверяешь мне больше всего?' },
+      { id: 91, category: 'honesty', text: 'Когда ты чувствуешь себя особенно уязвимым(ой) рядом со мной?' },
+      { id: 92, category: 'honesty', text: 'Что в моих словах или интонации иногда звучит для тебя резче, чем задумано?' },
+      { id: 93, category: 'honesty', text: 'Какую честную правду об отношениях ты понял(а) только на личном опыте?' },
+      { id: 94, category: 'honesty', text: 'О чём нам стоит поговорить по-взрослому уже в ближайшее время?' },
+      { id: 95, category: 'honesty', text: 'За какую открытость с моей стороны ты благодарен(на) больше всего?' },
+      { id: 96, category: 'honesty', text: 'Бывает ли, что ты копишь усталость, пока не станет слишком тяжело?' },
+      { id: 97, category: 'honesty', text: 'О чём тебе сложнее всего попросить меня напрямую?' },
+      { id: 98, category: 'honesty', text: 'В чём ты боишься разочаровать меня или не оправдать ожиданий?' },
+      { id: 99, category: 'honesty', text: 'Какой вопрос ты бы хотел(а) задать мне, но немного робеешь?' },
+      { id: 100, category: 'honesty', text: 'Что для тебя значит быть по-настоящему честным(ой) с любимым человеком?' },
 
-      // 5. Ритуалы (20)
-      { id: 81, topic: 'rituals', text: 'Какой утренний или вечерний ритуал у нас хочется сделать неизменным?' },
-      { id: 82, topic: 'rituals', text: 'Какой напиток зимой лучше всего подходит для нашего разговора вдвоём?' },
-      { id: 83, topic: 'rituals', text: 'Какая маленькая домашняя привычка делает пространство между нами живым?' },
-      { id: 84, topic: 'rituals', text: 'Как нам лучше завершать рабочий день, чтобы не приносить усталость в разговор?' },
-      { id: 85, topic: 'rituals', text: 'Какой воскресный или праздничный обычай стоит завести именно в нашей паре?' },
-      { id: 86, topic: 'rituals', text: 'Что для тебя обязательная мелочь перед сном?' },
-      { id: 87, topic: 'rituals', text: 'Какой способ перезагрузки в выходной нам подходит лучше всего?' },
-      { id: 88, topic: 'rituals', text: 'Какое блюдо или перекус у нас ассоциируется с долгим вечером дома?' },
-      { id: 89, topic: 'rituals', text: 'Как мы обычно встречаемся после разлуки — и что хочется добавить в эту встречу?' },
-      { id: 90, topic: 'rituals', text: 'Какой короткий знак внимания в течение дня даёт тебе ощущение опоры?' },
-      { id: 91, topic: 'rituals', text: 'Какой ритуал тишины или прогулки помогает проветрить голову вдвоём?' },
-      { id: 92, topic: 'rituals', text: 'Какая деталь уюта — свет лампы, музыка, плед, запах — важнее всего для вечера?' },
-      { id: 93, topic: 'rituals', text: 'Как нам отмечать маленькие личные победы без лишнего шума?' },
-      { id: 94, topic: 'rituals', text: 'Какой утренний момент с нами ты любишь больше всего, даже если спешишь?' },
-      { id: 95, topic: 'rituals', text: 'Какую привычку из прошлого нам стоит вернуть в будни?' },
-      { id: 96, topic: 'rituals', text: 'Как мы миримся и возвращаем тепло после ссоры или напряжения?' },
-      { id: 97, topic: 'rituals', text: 'Какой ритуал благодарности друг другу можно повторять хотя бы раз в неделю?' },
-      { id: 98, topic: 'rituals', text: 'Что помогает нам отложить телефоны и правда побыть в моменте?' },
-      { id: 99, topic: 'rituals', text: 'Какой зимний обычай на улице или дома тебе ближе всего?' },
-      { id: 100, topic: 'rituals', text: 'Какой наш общий ритуал станет для нас узнаваемым через годы?' },
+      // 5. Ритуалы (25)
+      { id: 101, category: 'rituals', text: 'Какой утренний или вечерний ритуал хочется сделать нашим неизменным правилом?' },
+      { id: 102, category: 'rituals', text: 'Какой напиток зимой лучше всего подходит для нашего разговора вдвоём?' },
+      { id: 103, category: 'rituals', text: 'Какая маленькая домашняя привычка делает пространство между нами живым?' },
+      { id: 104, category: 'rituals', text: 'Как нам лучше закрывать рабочий день, чтобы не нести суету в дом?' },
+      { id: 105, category: 'rituals', text: 'Какой выходной или праздничный обычай стоит завести именно в нашей паре?' },
+      { id: 106, category: 'rituals', text: 'Что для тебя обязательная мелочь перед тем, как заснуть?' },
+      { id: 107, category: 'rituals', text: 'Какой способ перезагрузки в выходной подходит нам лучше всего?' },
+      { id: 108, category: 'rituals', text: 'Какое блюдо или перекус ассоциируется у тебя с долгим вечером дома?' },
+      { id: 109, category: 'rituals', text: 'Как мы обычно встречаемся после разлуки — и что хочется добавить?' },
+      { id: 110, category: 'rituals', text: 'Какой короткий знак внимания посреди дня даёт тебе ощущение опоры?' },
+      { id: 111, category: 'rituals', text: 'Какой ритуал прогулки или тишины помогает проветрить голову вдвоём?' },
+      { id: 112, category: 'rituals', text: 'Какая деталь уюта — приглушённый свет, плед, музыка, запах — главная вечером?' },
+      { id: 113, category: 'rituals', text: 'Как нам отмечать небольшие личные успехи без лишней суеты?' },
+      { id: 114, category: 'rituals', text: 'Какой утренний момент с нами ты любишь больше всего, даже когда спешишь?' },
+      { id: 115, category: 'rituals', text: 'Какую хорошую привычку из прошлого нам стоит вернуть в будни?' },
+      { id: 116, category: 'rituals', text: 'Как мы возвращаем тепло и взаимопонимание после напряжения или спора?' },
+      { id: 117, category: 'rituals', text: 'Какой ритуал благодарности друг другу можно повторять каждую неделю?' },
+      { id: 118, category: 'rituals', text: 'Что помогает нам отложить экраны и правда побыть здесь и сейчас?' },
+      { id: 119, category: 'rituals', text: 'Какой зимний обычай на улице или дома тебе ближе всего?' },
+      { id: 120, category: 'rituals', text: 'Какой наш общий ритуал станет для нас узнаваемым спустя годы?' },
+      { id: 121, category: 'rituals', text: 'Как нам красиво начинать и завершать тяжёлую рабочую неделю?' },
+      { id: 122, category: 'rituals', text: 'Какая музыка или атмосфера лучше всего настраивают нас на вечер вдвоём?' },
+      { id: 123, category: 'rituals', text: 'Какой маленький знак внимания без повода ты бы хотел(а) получать чаще?' },
+      { id: 124, category: 'rituals', text: 'Как мы можем сделать обычные домашние дела менее рутинными?' },
+      { id: 125, category: 'rituals', text: 'Какой вечерний разговор хочется сделать нашей постоянной привычкой?' },
 
-      // 6. Смех и лёгкость (20)
-      { id: 101, topic: 'laughter', text: 'Если бы про нас сняли короткое кино в жанре трагикомедии — как бы называлась серия?' },
-      { id: 102, topic: 'laughter', text: 'В какой ситуации мы чаще всего начинаем смеяться совсем не вовремя?' },
-      { id: 103, topic: 'laughter', text: 'Какое смешное предупреждение было бы написано на коробке со мной?' },
-      { id: 104, topic: 'laughter', text: 'Если бы мы на сутки поменялись делами и привычками — что бы тебя удивило?' },
-      { id: 105, topic: 'laughter', text: 'Какой глупый домашний рекорд мы могли бы побить за вечер?' },
-      { id: 106, topic: 'laughter', text: 'Кто из нас хуже умеет держать серьёзное лицо или хранить тайну сюрприза?' },
-      { id: 107, topic: 'laughter', text: 'Что мы бы приготовили на ужин, если бы в холодильнике остались только остатки?' },
-      { id: 108, topic: 'laughter', text: 'Какая наша внутренняя шутка понятна только нам двоим?' },
-      { id: 109, topic: 'laughter', text: 'Если бы у нас был общий девиз на ленивый вечер — как бы он звучал?' },
-      { id: 110, topic: 'laughter', text: 'Какую бытовую суперсилу ты бы выбрал(а) прямо сейчас для дома?' },
-      { id: 111, topic: 'laughter', text: 'В каком нелепом приключении мы бы оказались, если бы пошли без плана?' },
-      { id: 112, topic: 'laughter', text: 'Какой наш смешной спор ни о чём запомнился тебе больше всего?' },
-      { id: 113, topic: 'laughter', text: 'Если бы мы встретились через десять лет, не зная друг друга — с чего бы начался диалог?' },
-      { id: 114, topic: 'laughter', text: 'Какая твоя забавная привычка до сих пор веселит тебя самого(у)?' },
-      { id: 115, topic: 'laughter', text: 'Что будем делать, если прямо сейчас на полчаса пропадёт весь интернет?' },
-      { id: 116, topic: 'laughter', text: 'Какой смешной совет ты бы дал(а) нам в начале отношений?' },
-      { id: 117, topic: 'laughter', text: 'На что тебе не жалко поспорить прямо сейчас на символическое желание?' },
-      { id: 118, topic: 'laughter', text: 'Какой момент с нами доводит тебя до слёз от смеха быстрее всего?' },
-      { id: 119, topic: 'laughter', text: 'Если описать наш дуэт тремя словами с иронией — какие это слова?' },
-      { id: 120, topic: 'laughter', text: 'Что нам сделать прямо сейчас, чтобы добавить немного лёгкости в вечер?' },
+      // 6. Смех и лёгкость (25)
+      { id: 126, category: 'laughter', text: 'Если бы про нас сняли короткий фильм в жанре трагикомедии — как бы звалась серия?' },
+      { id: 127, category: 'laughter', text: 'В какой ситуации мы чаще всего начинаем смеяться совсем не вовремя?' },
+      { id: 128, category: 'laughter', text: 'Какое смешное предупреждение было бы написано на коробке со мной?' },
+      { id: 129, category: 'laughter', text: 'Если бы мы на день поменялись привычками — что бы тебя удивило больше всего?' },
+      { id: 130, category: 'laughter', text: 'Какой шуточный домашний рекорд мы могли бы побить за один вечер?' },
+      { id: 131, category: 'laughter', text: 'Кто из нас хуже умеет держать серьёзное лицо или хранить тайну сюрприза?' },
+      { id: 132, category: 'laughter', text: 'Что мы приготовили бы на ужин из случайных остатков на кухне?' },
+      { id: 133, category: 'laughter', text: 'Какая наша внутренняя шутка понятна только нам двоим?' },
+      { id: 134, category: 'laughter', text: 'Каким был бы девиз нашего самого ленивого выходного дня?' },
+      { id: 135, category: 'laughter', text: 'Какую бытовую суперсилу ты бы выбрал(а) прямо сейчас для дома?' },
+      { id: 136, category: 'laughter', text: 'В каком забавном приключении мы бы оказались, отправившись без плана?' },
+      { id: 137, category: 'laughter', text: 'Какой наш смешной спор ни о чём запомнился тебе лучше всего?' },
+      { id: 138, category: 'laughter', text: 'Если бы мы встретились через десять лет, не зная друг друга — с чего бы начали?' },
+      { id: 139, category: 'laughter', text: 'Какая твоя забавная привычка до сих пор веселит тебя самого(у)?' },
+      { id: 140, category: 'laughter', text: 'Чем займёмся, если прямо сейчас на полчаса пропадёт весь интернет?' },
+      { id: 141, category: 'laughter', text: 'Какой шуточный совет ты бы дал(а) нам в самом начале пути?' },
+      { id: 142, category: 'laughter', text: 'На что тебе не жалко поспорить прямо сейчас на символическое желание?' },
+      { id: 143, category: 'laughter', text: 'Какой момент с нами доводит тебя до смеха быстрее всего?' },
+      { id: 144, category: 'laughter', text: 'Если описать наш дуэт тремя словами с улыбкой — какие это слова?' },
+      { id: 145, category: 'laughter', text: 'Что можно сделать прямо сейчас, чтобы добавить в вечер немного лёгкости?' },
+      { id: 146, category: 'laughter', text: 'Какой самый необычный комплимент ты когда-либо слышал(а) от меня?' },
+      { id: 147, category: 'laughter', text: 'Если бы мы открыли своё маленькое кафе — как бы оно называлось?' },
+      { id: 148, category: 'laughter', text: 'Какая наша общая привычка со стороны выглядит смешнее всего?' },
+      { id: 149, category: 'laughter', text: 'Какой забавный эпизод из нашей жизни ты бы зарисовал(а) в комиксе?' },
+      { id: 150, category: 'laughter', text: 'Что всегда способно растопить даже самый пасмурный настрой между нами?' },
 
-      // 7. Границы и забота (20)
-      { id: 121, topic: 'boundaries', text: 'Как мне лучше поддержать тебя, когда ты устал(а) или вымотан(а) морально?' },
-      { id: 122, topic: 'boundaries', text: 'Когда тебе нужно, чтобы я просто выслушал(а), а не предлагал(а) решение?' },
-      { id: 123, topic: 'boundaries', text: 'Сколько личного времени и тишины тебе нужно, чтобы оставаться в ресурсе?' },
-      { id: 124, topic: 'boundaries', text: 'Где для тебя проходит комфортная граница личного пространства в паре?' },
-      { id: 125, topic: 'boundaries', text: 'Как ты даёшь понять, что тебе нужен перерыв или тишина, без чувства вины?' },
-      { id: 126, topic: 'boundaries', text: 'Какая забота с моей стороны ощущается для тебя по-настоящему бережной?' },
-      { id: 127, topic: 'boundaries', text: 'Есть ли тема, к которой стоит подходить аккуратнее и спрашивать разрешение?' },
-      { id: 128, topic: 'boundaries', text: 'Что помогает тебе не брать чужое напряжение на свой счёт в паре?' },
-      { id: 129, topic: 'boundaries', text: 'Как мы можем уважать разные темпы восстановления друг друга?' },
-      { id: 130, topic: 'boundaries', text: 'Что для тебя значит «здоровые границы» в близких отношениях?' },
-      { id: 131, topic: 'boundaries', text: 'Когда ты чувствуешь, что о тебе позаботились вовремя и точно?' },
-      { id: 132, topic: 'boundaries', text: 'Как нам обсуждать неудобные вещи, чтобы не ранить друг друга?' },
-      { id: 133, topic: 'boundaries', text: 'Что тебе важно сохранить только за собой, даже будучи в близкой паре?' },
-      { id: 134, topic: 'boundaries', text: 'В чём нам стоит быть более бережными друг к другу в периоды стресса?' },
-      { id: 135, topic: 'boundaries', text: 'Как ты относишься к просьбам о помощи: легко просишь или тянешь до последнего?' },
-      { id: 136, topic: 'boundaries', text: 'Какой жест заботы ты бы хотел(а) получать чаще без повода?' },
-      { id: 137, topic: 'boundaries', text: 'Что помогает нам вовремя остановиться, если разговор уходит не туда?' },
-      { id: 138, topic: 'boundaries', text: 'Где мы уже научились беречь друг друга хорошо, а где ещё учимся?' },
-      { id: 139, topic: 'boundaries', text: 'Что для тебя показатель того, что твои границы действительно слышат?' },
-      { id: 140, topic: 'boundaries', text: 'Как я могу позаботиться о тебе в ближайшие дни самым простым способом?' },
+      // 7. Границы и забота (25)
+      { id: 151, category: 'boundaries', text: 'Как мне лучше поддержать тебя, когда ты устал(а) или вымотан(а) морально?' },
+      { id: 152, category: 'boundaries', text: 'Когда тебе нужно, чтобы я просто выслушал(а), а не предлагал(а) решение?' },
+      { id: 153, category: 'boundaries', text: 'Сколько личного времени и тишины тебе нужно, чтобы восстанавливаться?' },
+      { id: 154, category: 'boundaries', text: 'Где для тебя проходит комфортная граница личного пространства в паре?' },
+      { id: 155, category: 'boundaries', text: 'Как ты даёшь понять, что нужна пауза или тишина, без чувства вины?' },
+      { id: 156, category: 'boundaries', text: 'Какая забота с моей стороны ощущается для тебя по-настоящему бережной?' },
+      { id: 157, category: 'boundaries', text: 'Есть ли тема, к которой стоит подходить осторожнее и спрашивать заранее?' },
+      { id: 158, category: 'boundaries', text: 'Что помогает тебе не брать чужое напряжение на свой счёт в отношениях?' },
+      { id: 159, category: 'boundaries', text: 'Как нам уважать разный темп восстановления сил друг у друга?' },
+      { id: 160, category: 'boundaries', text: 'Что для тебя означают здоровые границы в близкой паре?' },
+      { id: 161, category: 'boundaries', text: 'Когда ты чувствуешь, что забота проявилась точно вовремя?' },
+      { id: 162, category: 'boundaries', text: 'Как нам обсуждать сложные вещи, чтобы не ранить друг друга?' },
+      { id: 163, category: 'boundaries', text: 'Что тебе важно оставлять только за собой, даже в самой близкой паре?' },
+      { id: 164, category: 'boundaries', text: 'В чём нам стоит быть бережнее друг к другу в периоды стресса?' },
+      { id: 165, category: 'boundaries', text: 'Легко ли ты просишь о помощи или обычно тянешь до последнего?' },
+      { id: 166, category: 'boundaries', text: 'Какой жест заботы ты бы хотел(а) получать чаще без особого повода?' },
+      { id: 167, category: 'boundaries', text: 'Что помогает нам вовремя остановиться, если разговор уходит в напряжение?' },
+      { id: 168, category: 'boundaries', text: 'В чём мы уже научились беречь друг друга хорошо, а где ещё учимся?' },
+      { id: 169, category: 'boundaries', text: 'По каким знакам ты понимаешь, что твои границы действительно слышат?' },
+      { id: 170, category: 'boundaries', text: 'Как я могу позаботиться о тебе в ближайшие дни самым простым способом?' },
+      { id: 171, category: 'boundaries', text: 'Как нам мягко сказать друг другу «нет», сохраняя уважение и тепло?' },
+      { id: 172, category: 'boundaries', text: 'Что помогает тебе вернуть внутреннее равновесие после трудного дня?' },
+      { id: 173, category: 'boundaries', text: 'Какие личные привычки или вещи тебе важно беречь от вмешательства?' },
+      { id: 174, category: 'boundaries', text: 'Когда слово «забота» звучит для тебя максимально искренне?' },
+      { id: 175, category: 'boundaries', text: 'Что мы можем делать, чтобы оба чувствовали себя в безопасности в любом разговоре?' },
 
-      // 8. 18+ (20 откровенных, чувственных вопросов для партнёров)
-      { id: 141, topic: 'adult', text: 'Какое прикосновение с моей стороны заводит тебя быстрее всего — поцелуй, шея, талия или бёдра?' },
-      { id: 142, topic: 'adult', text: 'Что тебя больше возбуждает: медленная игра взглядами и прикосновениями или быстрый переход к делу?' },
-      { id: 143, topic: 'adult', text: 'Какое сообщение от меня днём заставило бы тебя думать о постели задолго до вечера?' },
-      { id: 144, topic: 'adult', text: 'Какой поцелуй тебе нравится больше — глубокий и долгий или медленный по шее и ключицам?' },
-      { id: 145, topic: 'adult', text: 'Какая часть моего тела притягивает тебя сильнее всего, когда мы остаёмся наедине?' },
-      { id: 146, topic: 'adult', text: 'Что в моих движениях, дыхании или голосе в постели сразу включает твоё желание?' },
-      { id: 147, topic: 'adult', text: 'Утро, вечер или середина дня — в какое время желание накрывает тебя сильнее всего?' },
-      { id: 148, topic: 'adult', text: 'Какой наш близкий эпизод в памяти до сих пор вызывает жар?' },
-      { id: 149, topic: 'adult', text: 'Что тебе больше по душе: когда я веду и задаю темп или когда мы меняемся ролями?' },
-      { id: 150, topic: 'adult', text: 'Какое место не в спальне кажется тебе соблазнительным для нас двоих?' },
-      { id: 151, topic: 'adult', text: 'Что ты любишь в оральных ласках больше всего: темп, контакт глаз или инициативу?' },
-      { id: 152, topic: 'adult', text: 'Как ты относишься к лёгкому доминированию или тихим фразам в постели?' },
-      { id: 153, topic: 'adult', text: 'Что тебе нравится больше после секса: лежать вплотную в тишине, уснуть или продолжить?' },
-      { id: 154, topic: 'adult', text: 'Какая у тебя есть смелая сексуальная фантазия со мной, о которой ты ещё не говорил(а)?' },
-      { id: 155, topic: 'adult', text: 'Что нового в сексе тебе хочется попробовать вместе в ближайшее время?' },
-      { id: 156, topic: 'adult', text: 'В какой момент близости ты чувствуешь самый сильный пик страсти?' },
-      { id: 157, topic: 'adult', text: 'Что тебе хотелось бы, чтобы я делал(а) в постели смелее или чаще?' },
-      { id: 158, topic: 'adult', text: 'Где для тебя проходит чёткое табу в сексе, а где ты открыт(а) к экспериментам?' },
-      { id: 159, topic: 'adult', text: 'Опиши откровенный сценарий ночи вдвоём, от которого перехватывает дыхание.' },
-      { id: 160, topic: 'adult', text: 'Назови одно горячее желание, которое хочется воплотить с тобой сегодня или на днях.' }
+      // 8. 18+ (25 откровенных вопросов о страсти и желаниях для пары)
+      { id: 176, category: 'adult', text: 'Какое прикосновение с моей стороны заводит тебя быстрее всего — губы, шея, талия или бёдра?' },
+      { id: 177, category: 'adult', text: 'Что тебя сильнее возбуждает: долгая игра взглядами и ласками или быстрый переход к делу?' },
+      { id: 178, category: 'adult', text: 'Какое сообщение от меня днём заставило бы тебя думать о постели задолго до вечера?' },
+      { id: 179, category: 'adult', text: 'Какой поцелуй тебе нравится больше — глубокий и страстный или медленный по шее и ключицам?' },
+      { id: 180, category: 'adult', text: 'Какая часть моего тела притягивает тебя сильнее всего, когда мы остаёмся наедине?' },
+      { id: 181, category: 'adult', text: 'Что в моих движениях, дыхании или голосе в постели сразу включает твоё желание?' },
+      { id: 182, category: 'adult', text: 'Утро, вечер или середина дня — в какое время желание накрывает тебя сильнее всего?' },
+      { id: 183, category: 'adult', text: 'Какой наш близкий эпизод в памяти до сих пор вызывает жар?' },
+      { id: 184, category: 'adult', text: 'Что тебе ближе: когда я беру инициативу и задаю темп или когда мы меняемся ролями?' },
+      { id: 185, category: 'adult', text: 'Какое место не в спальне кажется тебе соблазнительным для нас двоих?' },
+      { id: 186, category: 'adult', text: 'Что ты любишь в оральных ласках больше всего: темп, контакт глаз или смелость?' },
+      { id: 187, category: 'adult', text: 'Как ты относишься к лёгкому доминированию или тихим словам на ухо в постели?' },
+      { id: 188, category: 'adult', text: 'Что тебе нравится больше после секса: лежать вплотную в тишине, уснуть или продолжить?' },
+      { id: 189, category: 'adult', text: 'Какая у тебя есть смелая сексуальная фантазия со мной, о которой ты ещё не говорил(а)?' },
+      { id: 190, category: 'adult', text: 'Что нового в сексе тебе хочется попробовать вместе в ближайшее время?' },
+      { id: 191, category: 'adult', text: 'В какой момент близости ты чувствуешь самый сильный пик страсти?' },
+      { id: 192, category: 'adult', text: 'Что тебе хотелось бы, чтобы я делал(а) в постели смелее или чаще?' },
+      { id: 193, category: 'adult', text: 'Где для тебя проходит чёткое табу в сексе, а где ты открыт(а) к экспериментам?' },
+      { id: 194, category: 'adult', text: 'Опиши откровенный сценарий ночи вдвоём, от которого перехватывает дыхание.' },
+      { id: 195, category: 'adult', text: 'Назови одно горячее желание, которое хочется воплотить со мной сегодня или на днях.' },
+      { id: 196, category: 'adult', text: 'Какой образ, запах или деталь одежды на мне действует на тебя безотказно?' },
+      { id: 197, category: 'adult', text: 'Что для тебя важнее в прелюдии: долго дразнить или сразу переходить к жарким ласкам?' },
+      { id: 198, category: 'adult', text: 'Какую позу или ритм в сексе ты любишь больше всего и почему?' },
+      { id: 199, category: 'adult', text: 'Что тебя заводит сильнее всего, когда мы остаёмся за закрытой дверью вдвоём?' },
+      { id: 200, category: 'adult', text: 'Если бы мы могли устроить ночь без правил и спешки — с чего бы ты начал(а)?' }
     ];
 
-    /* Состояние игры */
-    const state = {
-      selectedTopics: new Set(TOPICS.map(t => t.id)),
-      deckCount: 20,
-      partner1: 'Первый',
-      partner2: 'Второй',
+    /* =========================================================================
+       8. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ИНИЦИАЛИЗАЦИЯ
+       ========================================================================= */
+    const DEPTH_LIMITS = {
+      warm: 12,
+      deep: 20,
+      long: 35,
+      all: 0
+    };
+
+    const appState = {
+      chosenCategories: new Set(CATEGORIES.map(c => c.id)),
+      depthMode: 'warm',
+      firstPartner: 'Первый',
+      secondPartner: 'Второй',
       showTurn: true,
-      deck: [],
-      cursor: 0,
-      turnStep: 0,
+      roundDeck: [],
+      cardIndex: 0,
+      turnCycle: 0,
       isFlipped: false,
-      savedIds: new Set(),
-      timerHandle: null,
-      secondsLeft: 60,
-      snowFlakes: [],
-      snowGentle: false,
-      snowAnimId: null,
+      isTransitioning: false,
+      favorites: new Set(),
+      timerId: null,
+      secondsRemaining: 60,
+      flakes: [],
+      snowFrameId: null,
       audioCtx: null,
-      audioOn: false,
-      audioNodes: null
+      fireplacePlaying: false,
+      fireplaceGraph: null
     };
 
-    function bootGame() {
+    function initApp() {
       try {
-        const raw = JSON.parse(localStorage.getItem('mezhdu_nami_saved_v5') || '[]');
-        state.savedIds = new Set(raw);
-      } catch (e) {
-        state.savedIds = new Set();
+        const stored = JSON.parse(localStorage.getItem('mezhdu_nami_favs_v8') || '[]');
+        if (Array.isArray(stored)) {
+          appState.favorites = new Set(stored);
+        }
+      } catch (err) {
+        appState.favorites = new Set();
       }
-      updateSavedBadge();
-      drawTopicGrid();
-      bindSwipeEvents();
-      startSnowField();
+
+      refreshFavoritesBadge();
+      renderCategoriesGrid();
+      setupSwipeAndKeyboard();
+      initSnowfallCanvas();
     }
 
-    /* Надёжный снегопад на canvas с адаптацией под DPR и ресайз */
-    function startSnowField() {
+    /* =========================================================================
+       9. МНОГОСЛОЙНЫЙ СНЕГОПАД НА CANVAS (НЕ БЛОКИРУЕТ КЛИКИ)
+       ========================================================================= */
+    function initSnowfallCanvas() {
       const canvas = document.getElementById('snowCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      let viewW = window.innerWidth || document.documentElement.clientWidth || 390;
-      let viewH = window.innerHeight || document.documentElement.clientHeight || 844;
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = window.innerWidth || document.documentElement.clientWidth || 390;
+      let height = window.innerHeight || document.documentElement.clientHeight || 844;
 
-      function resizeSnow() {
-        viewW = window.innerWidth || document.documentElement.clientWidth || 390;
-        viewH = window.innerHeight || document.documentElement.clientHeight || 844;
+      function handleResize() {
+        width = window.innerWidth || document.documentElement.clientWidth || 390;
+        height = window.innerHeight || document.documentElement.clientHeight || 844;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(viewW * dpr));
-        canvas.height = Math.max(1, Math.floor(viewH * dpr));
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      resizeSnow();
-      window.addEventListener('resize', resizeSnow);
+      handleResize();
+      window.addEventListener('resize', handleResize);
 
-      const count = viewW < 640 ? 64 : 96;
-      state.snowFlakes = Array.from({ length: count }, (_, idx) => {
-        const tier = idx % 3;
-        const speedFactor = tier === 0 ? 0.55 : tier === 1 ? 0.95 : 1.38;
+      const flakeTotal = width < 640 ? 68 : 104;
+      appState.flakes = Array.from({ length: flakeTotal }, (_, idx) => {
+        const layer = idx % 3;
+        const speedScale = layer === 0 ? 0.52 : layer === 1 ? 0.9 : 1.3;
         return {
-          x: Math.random() * viewW,
-          y: Math.random() * viewH,
-          radius: tier === 0 ? 1.3 : tier === 1 ? 2.1 : 3.1,
-          fallSpeed: (0.45 + Math.random() * 0.45) * speedFactor,
-          swaySpeed: (0.01 + Math.random() * 0.012) * speedFactor,
-          swayAmp: (0.3 + Math.random() * 0.35) * speedFactor,
-          angle: Math.random() * Math.PI * 2,
-          alpha: tier === 0 ? 0.36 : tier === 1 ? 0.58 : 0.82,
-          warm: idx % 6 === 0
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: layer === 0 ? 1.3 : layer === 1 ? 2.1 : 3.0,
+          vy: (0.45 + Math.random() * 0.42) * speedScale,
+          driftSpeed: (0.009 + Math.random() * 0.01) * speedScale,
+          driftAmp: (0.3 + Math.random() * 0.34) * speedScale,
+          phase: Math.random() * Math.PI * 2,
+          alpha: layer === 0 ? 0.35 : layer === 1 ? 0.58 : 0.8,
+          iceBlue: idx % 4 === 0
         };
       });
 
-      if (state.snowAnimId) cancelAnimationFrame(state.snowAnimId);
+      if (appState.snowFrameId) {
+        cancelAnimationFrame(appState.snowFrameId);
+      }
 
-      function tickSnow() {
-        ctx.clearRect(0, 0, viewW, viewH);
-        const motionScale = state.snowGentle ? 0.25 : 1;
+      function stepSnow() {
+        ctx.clearRect(0, 0, width, height);
 
-        for (const flake of state.snowFlakes) {
-          flake.angle += flake.swaySpeed * motionScale;
-          flake.y += flake.fallSpeed * motionScale;
-          flake.x += Math.sin(flake.angle) * flake.swayAmp * motionScale;
+        for (const flake of appState.flakes) {
+          if (!prefersReduced) {
+            flake.phase += flake.driftSpeed;
+            flake.y += flake.vy;
+            flake.x += Math.sin(flake.phase) * flake.driftAmp;
 
-          if (flake.y > viewH + 12) {
-            flake.y = -12;
-            flake.x = Math.random() * viewW;
+            if (flake.y > height + 12) {
+              flake.y = -12;
+              flake.x = Math.random() * width;
+            }
+            if (flake.x > width + 12) flake.x = -12;
+            if (flake.x < -12) flake.x = width + 12;
           }
-          if (flake.x > viewW + 12) flake.x = -12;
-          if (flake.x < -12) flake.x = viewW + 12;
 
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-          ctx.fillStyle = flake.warm
-            ? `rgba(243, 181, 98, ${flake.alpha * 0.8})`
-            : `rgba(220, 232, 245, ${flake.alpha})`;
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fillStyle = flake.iceBlue
+            ? `rgba(154, 209, 255, ${flake.alpha * 0.9})`
+            : `rgba(237, 245, 255, ${flake.alpha})`;
           ctx.fill();
         }
 
-        state.snowAnimId = requestAnimationFrame(tickSnow);
+        if (!prefersReduced) {
+          appState.snowFrameId = requestAnimationFrame(stepSnow);
+        }
       }
 
-      tickSnow();
+      stepSnow();
     }
 
-    function toggleSnowMotion() {
-      state.snowGentle = !state.snowGentle;
-      const btn = document.getElementById('snowMotionBtn');
-      btn.style.borderColor = state.snowGentle ? 'var(--bulb-gold)' : '';
-      showNotice(state.snowGentle ? 'Тихий снегопад' : 'Обычный снегопад');
-    }
-
-    function drawTopicGrid() {
-      const box = document.getElementById('topicsContainer');
-      box.innerHTML = TOPICS.map(t => {
-        const active = state.selectedTopics.has(t.id) ? 'is-selected' : '';
+    /* =========================================================================
+       10. ЛОББИ, КАТЕГОРИИ, ГЛУБИНА И ПЕРЕМЕШИВАНИЕ ФИШЕРА-ЙЕЙТСА
+       ========================================================================= */
+    function renderCategoriesGrid() {
+      const container = document.getElementById('categoriesGrid');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const activeClass = appState.chosenCategories.has(cat.id) ? 'is-chosen' : '';
         return `
-          <button type="button" class="topic-card ${active}" onclick="toggleTopic('${t.id}')">
-            <span class="topic-badge">${TOPIC_SVG[t.icon] || ''}</span>
-            <span class="topic-text-col">
-              <span class="topic-name">${t.name}</span>
-              <span class="topic-hint">${t.hint}</span>
+          <button type="button" class="category-tile ${activeClass}" onclick="toggleCategory('${cat.id}')">
+            <span class="category-icon-box">${CATEGORY_ICONS[cat.icon] || ''}</span>
+            <span class="category-copy">
+              <span class="category-title">${cat.title}</span>
+              <span class="category-sub">${cat.sub}</span>
             </span>
           </button>
         `;
       }).join('');
     }
 
-    function toggleTopic(topicId) {
-      if (state.selectedTopics.has(topicId)) {
-        if (state.selectedTopics.size === 1) {
-          showNotice('Оставьте хотя бы одну тему');
+    function toggleCategory(catId) {
+      if (appState.chosenCategories.has(catId)) {
+        if (appState.chosenCategories.size === 1) {
+          showToast('Оставьте хотя бы одну тему');
           return;
         }
-        state.selectedTopics.delete(topicId);
+        appState.chosenCategories.delete(catId);
       } else {
-        state.selectedTopics.add(topicId);
+        appState.chosenCategories.add(catId);
       }
-      drawTopicGrid();
+      renderCategoriesGrid();
     }
 
-    function chooseAllTopics() {
-      state.selectedTopics = new Set(TOPICS.map(t => t.id));
-      drawTopicGrid();
+    function selectAllCategories() {
+      appState.chosenCategories = new Set(CATEGORIES.map(c => c.id));
+      renderCategoriesGrid();
     }
 
-    function selectDeckCount(count) {
-      state.deckCount = count;
-      document.querySelectorAll('#countContainer .option-pill').forEach(btn => {
-        btn.classList.toggle('is-selected', Number(btn.dataset.count) === count);
+    function chooseDepthMode(mode) {
+      if (!Object.prototype.hasOwnProperty.call(DEPTH_LIMITS, mode)) return;
+      appState.depthMode = mode;
+      document.querySelectorAll('#depthGrid .depth-choice-btn').forEach(btn => {
+        btn.classList.toggle('is-chosen', btn.dataset.mode === mode);
       });
     }
 
-    function readPartnerNames() {
-      const p1 = document.getElementById('partnerOneField').value.trim();
-      const p2 = document.getElementById('partnerTwoField').value.trim();
-      state.partner1 = p1 || 'Первый';
-      state.partner2 = p2 || 'Второй';
-      state.showTurn = document.getElementById('turnIndicatorBox').checked;
+    function syncPartnerInputs() {
+      const p1 = document.getElementById('firstPartnerInput').value.trim();
+      const p2 = document.getElementById('secondPartnerInput').value.trim();
+      appState.firstPartner = p1 || 'Первый';
+      appState.secondPartner = p2 || 'Второй';
+      appState.showTurn = document.getElementById('showTurnCheck').checked;
     }
 
-    function shuffleWithoutRepeats(items) {
-      const copy = [...items];
-      for (let i = copy.length - 1; i > 0; i--) {
-        let j;
+    /* Алгоритм тасования Фишера — Йейтса: без повторов в рамках колоды */
+    function shuffleWithoutRepeats(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        let randIdx;
         if (window.crypto && window.crypto.getRandomValues) {
           const buf = new Uint32Array(1);
           window.crypto.getRandomValues(buf);
-          j = buf[0] % (i + 1);
+          randIdx = buf[0] % (i + 1);
         } else {
-          j = Math.floor(Math.random() * (i + 1));
+          randIdx = Math.floor(Math.random() * (i + 1));
         }
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        [arr[i], arr[randIdx]] = [arr[randIdx], arr[i]];
       }
-      return copy;
+      return arr;
     }
 
-    function launchFullMix() {
-      readPartnerNames();
-      chooseAllTopics();
-      const mixed = shuffleWithoutRepeats(QUESTIONS);
-      const size = state.deckCount === 0 ? mixed.length : Math.min(state.deckCount, mixed.length);
-      beginRound(mixed.slice(0, size));
+    function startAllTopicsMix() {
+      syncPartnerInputs();
+      selectAllCategories();
+      const shuffled = shuffleWithoutRepeats(QUESTIONS_BANK);
+      const limit = DEPTH_LIMITS[appState.depthMode] || 0;
+      const chosen = limit === 0 ? shuffled : shuffled.slice(0, Math.min(limit, shuffled.length));
+      openRoundTable(chosen);
     }
 
-    function launchSelectedDeck() {
-      readPartnerNames();
-      const filtered = QUESTIONS.filter(q => state.selectedTopics.has(q.topic));
+    function startSelectedDeck() {
+      syncPartnerInputs();
+      const filtered = QUESTIONS_BANK.filter(q => appState.chosenCategories.has(q.category));
       if (!filtered.length) {
-        showNotice('Выберите хотя бы одну тему');
+        showToast('Выберите хотя бы одну тему');
         return;
       }
-      const mixed = shuffleWithoutRepeats(filtered);
-      const size = state.deckCount === 0 ? mixed.length : Math.min(state.deckCount, mixed.length);
-      beginRound(mixed.slice(0, size));
+      const shuffled = shuffleWithoutRepeats(filtered);
+      const limit = DEPTH_LIMITS[appState.depthMode] || 0;
+      const chosen = limit === 0 ? shuffled : shuffled.slice(0, Math.min(limit, shuffled.length));
+      openRoundTable(chosen);
     }
 
-    function beginRound(cards) {
-      state.deck = cards;
-      state.cursor = 0;
-      state.turnStep = 0;
-      state.isFlipped = false;
-      resetPauseTimer();
+    function openRoundTable(cards) {
+      appState.roundDeck = cards;
+      appState.cardIndex = 0;
+      appState.turnCycle = 0;
+      appState.isFlipped = false;
+      appState.isTransitioning = false;
+      stopSixtyTimer();
 
       document.getElementById('lobbyScreen').classList.add('hidden');
-      document.getElementById('mobileStartBar').classList.add('hidden');
-      document.getElementById('completeScreen').classList.add('hidden');
-      document.getElementById('tableScreen').classList.remove('hidden');
+      document.getElementById('mobileStickyBar').classList.add('hidden');
+      document.getElementById('roundCompleteScreen').classList.add('hidden');
+      document.getElementById('gameTableScreen').classList.remove('hidden');
 
-      renderCardStage(true);
+      renderActiveCard('enter');
     }
 
-    function reshuffleRound() {
-      if (!state.deck.length) return;
-      state.deck = shuffleWithoutRepeats(state.deck);
-      state.cursor = 0;
-      state.isFlipped = false;
-      resetPauseTimer();
+    function reshuffleCurrentDeck() {
+      if (!appState.roundDeck.length) return;
+      appState.roundDeck = shuffleWithoutRepeats(appState.roundDeck);
+      appState.cardIndex = 0;
+      appState.isFlipped = false;
+      appState.isTransitioning = false;
+      stopSixtyTimer();
 
-      document.getElementById('completeScreen').classList.add('hidden');
-      document.getElementById('tableScreen').classList.remove('hidden');
-      renderCardStage(true);
-      showNotice('Колода перемешана без повторов');
+      document.getElementById('roundCompleteScreen').classList.add('hidden');
+      document.getElementById('gameTableScreen').classList.remove('hidden');
+      renderActiveCard('enter');
+      showToast('Колода перемешана заново');
     }
 
-    function goHome() {
-      resetPauseTimer();
-      document.getElementById('tableScreen').classList.add('hidden');
-      document.getElementById('completeScreen').classList.add('hidden');
+    function returnToLobby() {
+      stopSixtyTimer();
+      appState.isTransitioning = false;
+      document.getElementById('gameTableScreen').classList.add('hidden');
+      document.getElementById('roundCompleteScreen').classList.add('hidden');
       document.getElementById('lobbyScreen').classList.remove('hidden');
-      document.getElementById('mobileStartBar').classList.remove('hidden');
+      document.getElementById('mobileStickyBar').classList.remove('hidden');
     }
 
-    function renderCardStage(animateDraw) {
-      const card = state.deck[state.cursor];
+    /* =========================================================================
+       11. УПРАВЛЕНИЕ КАРТОЧКОЙ, АНИМАЦИЯМИ, ТАЙМЕРОМ 60 СЕК И ИЗБРАННЫМ
+       ========================================================================= */
+    function renderActiveCard(animStyle) {
+      const card = appState.roundDeck[appState.cardIndex];
       if (!card) return;
 
-      const pivot = document.getElementById('cardPivot');
-      state.isFlipped = false;
-      pivot.classList.remove('is-flipped');
+      const inner = document.getElementById('card3dInner');
+      appState.isFlipped = false;
+      inner.style.transform = '';
+      inner.classList.remove('is-flipped', 'card-stage-enter', 'card-stage-exit-left', 'card-stage-exit-right');
 
-      if (animateDraw) {
-        pivot.classList.remove('card-draw');
-        void pivot.offsetWidth;
-        pivot.classList.add('card-draw');
+      if (animStyle === 'enter') {
+        void inner.offsetWidth;
+        inner.classList.add('card-stage-enter');
       }
 
-      const total = state.deck.length;
-      const pos = state.cursor + 1;
-      document.getElementById('deckPosNow').textContent = pos;
-      document.getElementById('deckPosTotal').textContent = total;
-      document.getElementById('deckProgressFill').style.width = `${(pos / total) * 100}%`;
+      const total = appState.roundDeck.length;
+      const current = appState.cardIndex + 1;
+      document.getElementById('currentCardNum').textContent = current;
+      document.getElementById('totalDeckNum').textContent = total;
+      document.getElementById('progressBarFill').style.width = `${(current / total) * 100}%`;
 
-      const topicObj = TOPICS.find(item => item.id === card.topic);
-      document.getElementById('frontTopicTag').innerHTML = `
-        <span style="color:#a86424; display:inline-flex;">${TOPIC_SVG[card.topic] || ''}</span>
-        <span style="overflow:hidden; text-overflow:ellipsis;">${topicObj ? topicObj.name : ''}</span>
+      const catObj = CATEGORIES.find(c => c.id === card.category);
+      document.getElementById('cardTopicLabel').innerHTML = `
+        <span style="color:#2563eb; display:inline-flex;">${CATEGORY_ICONS[card.category] || ''}</span>
+        <span style="overflow:hidden; text-overflow:ellipsis;">${catObj ? catObj.title : ''}</span>
       `;
-      document.getElementById('frontCardCode').textContent = `#${String(card.id).padStart(3, '0')}`;
-      document.getElementById('cardQuestionBody').textContent = card.text;
-      document.getElementById('backNoteText').textContent = PAUSE_NOTES[state.cursor % PAUSE_NOTES.length];
+      document.getElementById('cardNumberLabel').textContent = `#${String(card.id).padStart(3, '0')}`;
+      document.getElementById('cardQuestionText').textContent = card.text;
+      document.getElementById('cardBackHintText').textContent = REFLECTION_NOTES[appState.cardIndex % REFLECTION_NOTES.length];
 
-      const turnHolder = document.getElementById('turnChipHolder');
-      if (state.showTurn) {
-        turnHolder.classList.remove('hidden');
-        paintTurnLabel();
+      const turnSlot = document.getElementById('turnBadgeSlot');
+      if (appState.showTurn) {
+        turnSlot.classList.remove('hidden');
+        renderTurnSpeaker();
       } else {
-        turnHolder.classList.add('hidden');
+        turnSlot.classList.add('hidden');
       }
 
-      paintHeartState(card.id);
-      document.getElementById('postponeBtn').disabled = state.cursor >= state.deck.length - 1;
+      renderHeartIcon(card.id);
+      document.getElementById('deferCardBtn').disabled = appState.cardIndex >= appState.roundDeck.length - 1;
     }
 
-    function paintTurnLabel() {
-      const el = document.getElementById('turnChipText');
-      if (state.turnStep === 0) el.textContent = `Отвечает: ${state.partner1}`;
-      else if (state.turnStep === 1) el.textContent = `Отвечает: ${state.partner2}`;
-      else el.textContent = 'Отвечают оба';
+    function renderTurnSpeaker() {
+      const label = document.getElementById('turnSpeakerText');
+      if (appState.turnCycle === 0) label.textContent = `Ход: ${appState.firstPartner}`;
+      else if (appState.turnCycle === 1) label.textContent = `Ход: ${appState.secondPartner}`;
+      else label.textContent = 'Отвечают оба';
     }
 
-    function cycleTurn(event) {
+    function rotateTurnSpeaker(event) {
       if (event) event.stopPropagation();
-      state.turnStep = (state.turnStep + 1) % 3;
-      paintTurnLabel();
+      appState.turnCycle = (appState.turnCycle + 1) % 3;
+      renderTurnSpeaker();
     }
 
-    function flipCurrentCard(event) {
+    function handleCardTap(event) {
+      if (appState.isTransitioning) return;
       if (event && event.target && event.target.closest('button')) return;
-      state.isFlipped = !state.isFlipped;
-      document.getElementById('cardPivot').classList.toggle('is-flipped', state.isFlipped);
+      appState.isFlipped = !appState.isFlipped;
+      const inner = document.getElementById('card3dInner');
+      inner.style.transform = '';
+      inner.classList.toggle('is-flipped', appState.isFlipped);
     }
 
-    function nextCardInDeck() {
-      resetPauseTimer();
-      if (state.cursor < state.deck.length - 1) {
-        state.cursor++;
-        if (state.turnStep === 0) state.turnStep = 1;
-        else if (state.turnStep === 1) state.turnStep = 0;
-        renderCardStage(true);
-      } else {
-        finishRound();
-      }
+    function advanceToNextCard(direction) {
+      if (appState.isTransitioning) return;
+      stopSixtyTimer();
+
+      const inner = document.getElementById('card3dInner');
+      const exitClass = direction === 'right' ? 'card-stage-exit-right' : 'card-stage-exit-left';
+
+      appState.isTransitioning = true;
+      inner.style.transform = '';
+      inner.classList.remove('is-flipped', 'card-stage-enter');
+      void inner.offsetWidth;
+      inner.classList.add(exitClass);
+
+      setTimeout(() => {
+        appState.isTransitioning = false;
+        if (appState.cardIndex < appState.roundDeck.length - 1) {
+          appState.cardIndex++;
+          if (appState.turnCycle === 0) appState.turnCycle = 1;
+          else if (appState.turnCycle === 1) appState.turnCycle = 0;
+          renderActiveCard('enter');
+        } else {
+          showRoundComplete();
+        }
+      }, 220);
     }
 
-    function postponeCard() {
-      if (state.cursor >= state.deck.length - 1) return;
-      resetPauseTimer();
-      const [moved] = state.deck.splice(state.cursor, 1);
-      state.deck.push(moved);
-      renderCardStage(true);
-      showNotice('Карта отложена в конец колоды');
+    function deferCurrentCard() {
+      if (appState.isTransitioning || appState.cardIndex >= appState.roundDeck.length - 1) return;
+      stopSixtyTimer();
+
+      const inner = document.getElementById('card3dInner');
+      appState.isTransitioning = true;
+      inner.style.transform = '';
+      inner.classList.remove('is-flipped', 'card-stage-enter');
+      void inner.offsetWidth;
+      inner.classList.add('card-stage-exit-right');
+
+      setTimeout(() => {
+        appState.isTransitioning = false;
+        const [deferred] = appState.roundDeck.splice(appState.cardIndex, 1);
+        appState.roundDeck.push(deferred);
+        renderActiveCard('enter');
+        showToast('Карта отложена на конец колоды');
+      }, 220);
     }
 
-    function finishRound() {
-      document.getElementById('tableScreen').classList.add('hidden');
-      document.getElementById('completeScreen').classList.remove('hidden');
-      document.getElementById('doneCountVal').textContent = state.deck.length;
-      document.getElementById('favCountVal').textContent = state.savedIds.size;
+    function showRoundComplete() {
+      document.getElementById('gameTableScreen').classList.add('hidden');
+      document.getElementById('roundCompleteScreen').classList.remove('hidden');
+      document.getElementById('completedCardsStat').textContent = appState.roundDeck.length;
+      document.getElementById('savedCardsStat').textContent = appState.favorites.size;
     }
 
-    /* Таймер на 60 секунд на обороте карточки */
-    function togglePauseTimer(event) {
+    /* Таймер на 60 секунд на обороте карты */
+    function toggleSixtyTimer(event) {
       if (event) event.stopPropagation();
-      const clock = document.getElementById('timerClock');
-      const btnText = document.getElementById('timerBtnText');
+      const readout = document.getElementById('timerDisplayReadout');
+      const label = document.getElementById('timerToggleLabel');
 
-      if (state.timerHandle) {
-        resetPauseTimer();
+      if (appState.timerId) {
+        stopSixtyTimer();
         return;
       }
 
-      state.secondsLeft = 60;
-      clock.classList.remove('hidden');
-      clock.textContent = '01:00';
-      if (btnText) btnText.textContent = 'Остановить';
+      appState.secondsRemaining = 60;
+      readout.classList.remove('hidden');
+      readout.textContent = '01:00';
+      if (label) label.textContent = 'Сбросить таймер';
 
-      state.timerHandle = setInterval(() => {
-        state.secondsLeft--;
-        const mm = String(Math.floor(state.secondsLeft / 60)).padStart(2, '0');
-        const ss = String(state.secondsLeft % 60).padStart(2, '0');
-        clock.textContent = `${mm}:${ss}`;
-        if (state.secondsLeft <= 0) {
-          resetPauseTimer();
-          showNotice('Минута завершена');
+      appState.timerId = setInterval(() => {
+        appState.secondsRemaining--;
+        const mins = String(Math.floor(appState.secondsRemaining / 60)).padStart(2, '0');
+        const secs = String(appState.secondsRemaining % 60).padStart(2, '0');
+        readout.textContent = `${mins}:${secs}`;
+
+        if (appState.secondsRemaining <= 0) {
+          stopSixtyTimer();
+          showToast('60 секунд прошли');
         }
       }, 1000);
     }
 
-    function resetPauseTimer() {
-      if (state.timerHandle) {
-        clearInterval(state.timerHandle);
-        state.timerHandle = null;
+    function stopSixtyTimer() {
+      if (appState.timerId) {
+        clearInterval(appState.timerId);
+        appState.timerId = null;
       }
-      const clock = document.getElementById('timerClock');
-      const btnText = document.getElementById('timerBtnText');
-      if (clock) clock.classList.add('hidden');
-      if (btnText) btnText.textContent = 'Запустить 60 сек';
+      const readout = document.getElementById('timerDisplayReadout');
+      const label = document.getElementById('timerToggleLabel');
+      if (readout) readout.classList.add('hidden');
+      if (label) label.textContent = 'Запустить 60 сек';
     }
 
     /* Избранное */
-    function toggleSavedCard(event) {
+    function toggleCardFavorite(event) {
       if (event) event.stopPropagation();
-      const card = state.deck[state.cursor];
+      const card = appState.roundDeck[appState.cardIndex];
       if (!card) return;
 
-      if (state.savedIds.has(card.id)) {
-        state.savedIds.delete(card.id);
-        showNotice('Убрано из избранного');
+      if (appState.favorites.has(card.id)) {
+        appState.favorites.delete(card.id);
+        showToast('Удалено из избранного');
       } else {
-        state.savedIds.add(card.id);
-        showNotice('Сохранено в избранное');
+        appState.favorites.add(card.id);
+        showToast('Сохранено в избранное');
       }
 
       try {
-        localStorage.setItem('mezhdu_nami_saved_v5', JSON.stringify([...state.savedIds]));
-      } catch (e) {}
+        localStorage.setItem('mezhdu_nami_favs_v8', JSON.stringify([...appState.favorites]));
+      } catch (err) {}
 
-      updateSavedBadge();
-      paintHeartState(card.id);
+      refreshFavoritesBadge();
+      renderHeartIcon(card.id);
     }
 
-    function paintHeartState(cardId) {
-      document.getElementById('cardHeartBtn').classList.toggle('is-saved', state.savedIds.has(cardId));
+    function renderHeartIcon(cardId) {
+      document.getElementById('cardLikeBtn').classList.toggle('is-liked', appState.favorites.has(cardId));
     }
 
-    function updateSavedBadge() {
-      document.getElementById('savedBadgeCount').textContent = state.savedIds.size;
+    function refreshFavoritesBadge() {
+      document.getElementById('favoritesCountBadge').textContent = appState.favorites.size;
     }
 
-    function openSavedDrawer() {
-      const drawer = document.getElementById('savedDrawer');
-      const body = document.getElementById('savedDrawerBody');
+    function openFavoritesModal() {
+      const modal = document.getElementById('favoritesModal');
+      const listEl = document.getElementById('favoritesListContainer');
 
-      if (!state.savedIds.size) {
-        body.innerHTML = '<div style="text-align:center; padding:28px 12px; color:var(--ink-muted); font-size:13px;">Список пока пуст. Нажмите сердечко на карточке во время игры.</div>';
+      if (!appState.favorites.size) {
+        listEl.innerHTML = '<div style="text-align:center; padding:28px 12px; color:var(--ink-muted); font-size:13px;">Пока пусто. Нажмите сердечко на любой карточке во время игры.</div>';
       } else {
-        const list = QUESTIONS.filter(q => state.savedIds.has(q.id));
-        body.innerHTML = list.map(q => {
-          const t = TOPICS.find(item => item.id === q.topic);
+        const savedQuestions = QUESTIONS_BANK.filter(q => appState.favorites.has(q.id));
+        listEl.innerHTML = savedQuestions.map(q => {
+          const cat = CATEGORIES.find(c => c.id === q.category);
           return `
-            <div class="saved-item">
+            <div class="saved-card-row">
               <div style="min-width:0;">
-                <div style="font-size:11px; color:var(--bulb-gold); margin-bottom:4px;">${t ? t.name : ''}</div>
-                <div class="font-editorial" style="font-size:18px; line-height:1.28;">${q.text}</div>
+                <div style="font-size:11px; color:var(--accent-ice); margin-bottom:4px;">${cat ? cat.title : ''}</div>
+                <div class="serif-display" style="font-size:18px; line-height:1.28;">${q.text}</div>
               </div>
-              <button type="button" class="subtle-btn" onclick="removeSavedId(${q.id})" title="Удалить">
+              <button type="button" class="ghost-action-btn" onclick="deleteFavoriteById(${q.id})" title="Удалить">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5z"/>
                 </svg>
@@ -2037,199 +2207,300 @@
         }).join('');
       }
 
-      drawer.classList.add('is-open');
+      modal.classList.add('is-open');
     }
 
-    function removeSavedId(id) {
-      state.savedIds.delete(id);
+    function deleteFavoriteById(id) {
+      appState.favorites.delete(id);
       try {
-        localStorage.setItem('mezhdu_nami_saved_v5', JSON.stringify([...state.savedIds]));
-      } catch (e) {}
-      updateSavedBadge();
-      if (state.deck[state.cursor] && state.deck[state.cursor].id === id) {
-        paintHeartState(id);
+        localStorage.setItem('mezhdu_nami_favs_v8', JSON.stringify([...appState.favorites]));
+      } catch (err) {}
+      refreshFavoritesBadge();
+      if (appState.roundDeck[appState.cardIndex] && appState.roundDeck[appState.cardIndex].id === id) {
+        renderHeartIcon(id);
       }
-      openSavedDrawer();
+      openFavoritesModal();
     }
 
-    function closeSavedDrawer() {
-      document.getElementById('savedDrawer').classList.remove('is-open');
+    function closeFavoritesModal() {
+      document.getElementById('favoritesModal').classList.remove('is-open');
     }
 
-    function handleBackdropClose(event) {
-      if (event.target && event.target.id === 'savedDrawer') closeSavedDrawer();
+    function handleModalOverlayClick(event) {
+      if (event.target && event.target.id === 'favoritesModal') {
+        closeFavoritesModal();
+      }
     }
 
-    function copySavedQuestions() {
-      if (!state.savedIds.size) {
-        showNotice('Избранное пусто');
+    function copyFavoritesList() {
+      if (!appState.favorites.size) {
+        showToast('В избранном пока ничего нет');
         return;
       }
-      const list = QUESTIONS.filter(q => state.savedIds.has(q.id));
-      const text = list.map((q, i) => `${i + 1}. ${q.text}`).join('\n');
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
+      const items = QUESTIONS_BANK.filter(q => appState.favorites.has(q.id));
+      const formatted = items.map((q, idx) => `${idx + 1}. ${q.text}`).join('\n');
+
+      const helper = document.createElement('textarea');
+      helper.value = formatted;
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
       try {
         document.execCommand('copy');
-        showNotice('Список скопирован');
-      } catch (e) {
-        showNotice('Не удалось скопировать');
+        showToast('Список скопирован');
+      } catch (err) {
+        showToast('Не удалось скопировать');
       }
-      document.body.removeChild(area);
+      document.body.removeChild(helper);
     }
 
-    /* Свайпы влево/вправо и горячие клавиши */
-    function bindSwipeEvents() {
-      const pivot = document.getElementById('cardPivot');
-      const nextBadge = document.getElementById('badgeNext');
-      const laterBadge = document.getElementById('badgeLater');
+    /* =========================================================================
+       12. СВАЙПЫ И КЛАВИАТУРА
+       ========================================================================= */
+    function setupSwipeAndKeyboard() {
+      const inner = document.getElementById('card3dInner');
+      const nextBadge = document.getElementById('swipeNextBadge');
+      const laterBadge = document.getElementById('swipeLaterBadge');
 
-      let startX = 0;
-      let startY = 0;
-      let moveX = 0;
-      let activeDrag = false;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let deltaX = 0;
+      let dragging = false;
 
-      function settlePivot() {
+      function resetDragVisual() {
         nextBadge.style.opacity = '0';
         laterBadge.style.opacity = '0';
-        pivot.style.transition = '';
-        pivot.style.transform = state.isFlipped ? 'rotateY(180deg)' : '';
+        inner.style.transition = '';
+        inner.style.transform = appState.isFlipped ? 'rotateY(180deg)' : '';
       }
 
-      pivot.addEventListener('touchstart', e => {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        moveX = 0;
-        activeDrag = true;
-        pivot.style.transition = 'none';
+      inner.addEventListener('touchstart', e => {
+        if (appState.isTransitioning) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        deltaX = 0;
+        dragging = true;
+        inner.style.transition = 'none';
       }, { passive: true });
 
-      pivot.addEventListener('touchmove', e => {
-        if (!activeDrag) return;
-        const dx = e.touches[0].clientX - startX;
-        const dy = e.touches[0].clientY - startY;
+      inner.addEventListener('touchmove', e => {
+        if (!dragging || appState.isTransitioning) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
         if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
-          moveX = dx;
-          const rot = dx * 0.04;
-          const flip = state.isFlipped ? 180 : 0;
-          pivot.style.transform = `translateX(${dx * 0.5}px) rotate(${rot}deg) rotateY(${flip}deg)`;
+          deltaX = dx;
+          const tilt = dx * 0.036;
+          const flipDeg = appState.isFlipped ? 180 : 0;
+          inner.style.transform = `translateX(${dx * 0.52}px) rotate(${tilt}deg) rotateY(${flipDeg}deg)`;
 
-          if (!state.isFlipped) {
-            nextBadge.style.opacity = dx < -24 ? String(Math.min(1, Math.abs(dx) / 80)) : '0';
-            laterBadge.style.opacity = (dx > 24 && state.cursor < state.deck.length - 1) ? String(Math.min(1, dx / 80)) : '0';
+          if (!appState.isFlipped) {
+            nextBadge.style.opacity = dx < -24 ? String(Math.min(1, Math.abs(dx) / 78)) : '0';
+            laterBadge.style.opacity = (dx > 24 && appState.cardIndex < appState.roundDeck.length - 1) ? String(Math.min(1, dx / 78)) : '0';
           }
         }
       }, { passive: true });
 
-      pivot.addEventListener('touchend', () => {
-        if (!activeDrag) return;
-        activeDrag = false;
-        const finalDx = moveX;
-        settlePivot();
-        if (finalDx < -72) nextCardInDeck();
-        else if (finalDx > 72 && state.cursor < state.deck.length - 1) postponeCard();
+      inner.addEventListener('touchend', () => {
+        if (!dragging) return;
+        dragging = false;
+        const finalDelta = deltaX;
+        resetDragVisual();
+
+        if (finalDelta < -72) {
+          advanceToNextCard('left');
+        } else if (finalDelta > 72 && appState.cardIndex < appState.roundDeck.length - 1) {
+          deferCurrentCard();
+        }
       });
 
-      pivot.addEventListener('touchcancel', () => {
-        activeDrag = false;
-        settlePivot();
+      inner.addEventListener('touchcancel', () => {
+        dragging = false;
+        resetDragVisual();
       });
 
       document.addEventListener('keydown', e => {
-        if (document.getElementById('tableScreen').classList.contains('hidden')) return;
-        if (document.getElementById('savedDrawer').classList.contains('is-open')) return;
+        if (document.getElementById('gameTableScreen').classList.contains('hidden')) return;
+        if (document.getElementById('favoritesModal').classList.contains('is-open')) return;
         if (e.code === 'Space' || e.code === 'ArrowRight') {
           e.preventDefault();
-          nextCardInDeck();
+          advanceToNextCard('left');
         } else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
           e.preventDefault();
-          flipCurrentCard({ target: pivot });
+          handleCardTap({ target: inner });
         }
       });
     }
 
-    /* Мягкий фоновый звук камина через Web Audio API */
-    function toggleHearthAudio() {
-      const AudioContextRef = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextRef) return;
+    /* =========================================================================
+       13. ЗВУК КАМИНА (WEB AUDIO API) С РАЗБЛОКИРОВКОЙ ПО ТАПУ И FALLBACK
+       ========================================================================= */
+    function handleFireplaceTap() {
+      if (appState.fireplacePlaying) {
+        stopFireplaceAudio();
+        showToast('Звук камина выключен');
+        return;
+      }
 
-      if (!state.audioCtx) state.audioCtx = new AudioContextRef();
-      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-
-      if (state.audioOn) {
-        if (state.audioNodes) {
-          try {
-            state.audioNodes.oscs.forEach(o => o.stop());
-            state.audioNodes.noise.stop();
-          } catch (e) {}
-          state.audioNodes = null;
-        }
-        state.audioOn = false;
-        document.getElementById('hearthOnIcon').classList.add('hidden');
-        document.getElementById('hearthOffIcon').classList.remove('hidden');
-        showNotice('Звук выключен');
+      const started = startFireplaceAudio();
+      if (started) {
+        showToast('Тёплый треск камина включён');
       } else {
-        const ctx = state.audioCtx;
-        const master = ctx.createGain();
-        master.gain.setValueAtTime(0.11, ctx.currentTime);
-        master.connect(ctx.destination);
-
-        const oscs = [110.0, 164.81, 220.0].map(freq => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          g.gain.value = 0.03;
-          osc.connect(g);
-          g.connect(master);
-          osc.start();
-          return osc;
-        });
-
-        const len = ctx.sampleRate * 2;
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          const pop = Math.random() > 0.9985 ? (Math.random() * 1.4 - 0.7) : 0;
-          data[i] = (Math.random() * 2 - 1) * 0.016 + pop * 0.22;
-        }
-
-        const noise = ctx.createBufferSource();
-        noise.buffer = buf;
-        noise.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 920;
-
-        noise.connect(filter);
-        filter.connect(master);
-        noise.start();
-
-        state.audioNodes = { oscs, noise };
-        state.audioOn = true;
-        document.getElementById('hearthOffIcon').classList.add('hidden');
-        document.getElementById('hearthOnIcon').classList.remove('hidden');
-        showNotice('Звук камина включён');
+        /* Чистый резервный режим, если аудио-контекст заблокирован устройством */
+        appState.fireplacePlaying = true;
+        updateFireplaceUi(true);
+        showToast('Режим камина активен (без звука устройства)');
       }
     }
 
-    let toastTimeout;
-    function showNotice(message) {
-      const el = document.getElementById('noticeToast');
-      el.textContent = message;
-      el.classList.add('is-shown');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.remove('is-shown');
+    function startFireplaceAudio() {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) {
+          return false;
+        }
+
+        if (!appState.audioCtx) {
+          appState.audioCtx = new AudioCtor();
+        }
+
+        if (appState.audioCtx.state === 'suspended') {
+          const resumePromise = appState.audioCtx.resume();
+          if (resumePromise && typeof resumePromise.catch === 'function') {
+            resumePromise.catch(() => {});
+          }
+        }
+
+        cleanupFireplaceGraph();
+
+        const ctx = appState.audioCtx;
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.35);
+        masterGain.connect(ctx.destination);
+
+        /* Низкий тёплый гул очага */
+        const lowFilter = ctx.createBiquadFilter();
+        lowFilter.type = 'lowpass';
+        lowFilter.frequency.setValueAtTime(165, ctx.currentTime);
+        lowFilter.connect(masterGain);
+
+        const warmOsc = ctx.createOscillator();
+        warmOsc.type = 'triangle';
+        warmOsc.frequency.setValueAtTime(68, ctx.currentTime);
+        const warmGain = ctx.createGain();
+        warmGain.gain.setValueAtTime(0.09, ctx.currentTime);
+        warmOsc.connect(warmGain);
+        warmGain.connect(lowFilter);
+        warmOsc.start();
+
+        /* Буфер мягкого треска дров и тёплых искр */
+        const bufferSeconds = 3;
+        const sampleCount = Math.max(1, ctx.sampleRate * bufferSeconds);
+        const crackleBuffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+        const samples = crackleBuffer.getChannelData(0);
+
+        let lastVal = 0;
+        for (let i = 0; i < sampleCount; i++) {
+          const white = Math.random() * 2 - 1;
+          /* Мягкий розовый/коричневый шум как основа пламени */
+          lastVal = (lastVal + 0.04 * white) / 1.04;
+          let spark = 0;
+          if (Math.random() > 0.9991) {
+            spark = (Math.random() * 2 - 1) * 0.42;
+          }
+          samples[i] = lastVal * 0.36 + spark;
+        }
+
+        const noiseSource = ctx.createBufferSource();
+        noiseSource.buffer = crackleBuffer;
+        noiseSource.loop = true;
+
+        const crackleFilter = ctx.createBiquadFilter();
+        crackleFilter.type = 'bandpass';
+        crackleFilter.frequency.setValueAtTime(860, ctx.currentTime);
+        crackleFilter.Q.setValueAtTime(0.75, ctx.currentTime);
+
+        const crackleGain = ctx.createGain();
+        crackleGain.gain.setValueAtTime(0.55, ctx.currentTime);
+
+        noiseSource.connect(crackleFilter);
+        crackleFilter.connect(crackleGain);
+        crackleGain.connect(masterGain);
+        noiseSource.start();
+
+        appState.fireplaceGraph = {
+          masterGain,
+          warmOsc,
+          noiseSource
+        };
+        appState.fireplacePlaying = true;
+        updateFireplaceUi(true);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function stopFireplaceAudio() {
+      cleanupFireplaceGraph();
+      appState.fireplacePlaying = false;
+      updateFireplaceUi(false);
+    }
+
+    function cleanupFireplaceGraph() {
+      if (!appState.fireplaceGraph) return;
+      const graph = appState.fireplaceGraph;
+      appState.fireplaceGraph = null;
+
+      try {
+        if (graph.masterGain && appState.audioCtx) {
+          graph.masterGain.gain.setValueAtTime(0.0001, appState.audioCtx.currentTime);
+        }
+      } catch (err) {}
+
+      try {
+        if (graph.warmOsc) graph.warmOsc.stop();
+      } catch (err) {}
+
+      try {
+        if (graph.noiseSource) graph.noiseSource.stop();
+      } catch (err) {}
+    }
+
+    function updateFireplaceUi(isOn) {
+      const btn = document.getElementById('fireplaceToggleBtn');
+      const activeIcon = document.getElementById('fireplaceActiveSvg');
+      const mutedIcon = document.getElementById('fireplaceMutedSvg');
+
+      btn.classList.toggle('is-active', isOn);
+      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+
+      if (isOn) {
+        mutedIcon.classList.add('hidden');
+        activeIcon.classList.remove('hidden');
+      } else {
+        activeIcon.classList.add('hidden');
+        mutedIcon.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       14. КОРОТКИЕ УВЕДОМЛЕНИЯ
+       ========================================================================= */
+    let toastTimerId = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-visible');
+      clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => {
+        el.classList.remove('is-visible');
       }, 2100);
     }
 
-    window.addEventListener('DOMContentLoaded', bootGame);
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
